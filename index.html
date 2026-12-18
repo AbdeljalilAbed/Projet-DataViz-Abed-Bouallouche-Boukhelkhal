@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard étudiant : réseaux sociaux et bien-être">
+  <title>SocialPulse — Réseaux sociaux & bien-être étudiant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17213b;
+      --muted: #78839b;
+      --line: #e9edf5;
+      --surface: #ffffff;
+      --page: #f5f7fc;
+      --blue: #4776f5;
+      --purple: #8065e9;
+      --blue-soft: #edf2ff;
+      --purple-soft: #f2efff;
+      --shadow: 0 8px 28px rgba(35, 51, 91, .055);
+      --radius: 17px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--page); color: var(--ink);
+      font-family: "DM Sans", sans-serif; font-size: 14px;
+    }
+    button, a { font: inherit; }
+    .app { min-height: 100vh; }
+    .topbar {
+      height: 76px; background: #fff; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 4.2%; position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 230px; }
+    .brand-mark {
+      width: 39px; height: 39px; border-radius: 12px;
+      display: grid; place-items: center; color: white; font-weight: 800;
+      font-family: Manrope, sans-serif; font-size: 17px;
+      background: linear-gradient(135deg, #4776f5, #8b65e9);
+      box-shadow: 0 5px 13px #6b75e944;
+    }
+    .layout { max-width: 1440px; margin: auto; padding: 30px 4.2% 55px; }
+    .welcome {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px; margin-bottom: 24px;
+    }
+    .eyebrow {
+      text-transform: uppercase; letter-spacing: 1.45px; font-size: 10px;
+      font-weight: 700; color: var(--blue); margin: 0 0 8px;
+    }
+    h1 { font: 800 clamp(25px, 3vw, 34px)/1.2 Manrope, sans-serif; letter-spacing: -1.1px; margin: 0 0 8px; }
+    .intro { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .date-chip {
+      border: 1px solid var(--line); background: white; color: #5e6980;
+      padding: 10px 14px; border-radius: 10px; white-space: nowrap;
+    }
+    .notice {
+      display: flex; align-items: flex-start; gap: 11px; padding: 13px 16px;
+      border: 1px solid #e6e9ff; background: linear-gradient(100deg, #f0f3ff, #f8f6ff);
+      border-radius: 12px; color: #5d6381; margin: 20px 0 25px; line-height: 1.55;
+    }
+    .notice-icon { color: var(--purple); font-weight: 800; font-size: 16px; }
+    .tabs-inner {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 7px; min-width: 0; overflow-x: auto; padding: 6px 0;
+    }
+    .tab {
+      border: 0; background: transparent; color: #7a849a; cursor: pointer;
+      border-radius: 9px; padding: 11px 17px; white-space: nowrap; font-weight: 600;
+      transition: .2s ease;
+    }
+    .tab:hover { color: var(--blue); background: #f7f8ff; }
+    .tab.active { color: white; background: linear-gradient(110deg, var(--blue), var(--purple)); box-shadow: 0 5px 12px #6478e533; }
+    .panel { display: none; animation: appear .22s ease; }
+    .panel.active { display: block; }
+    @keyframes appear { from { opacity: .45; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 15px; margin: 4px 0 18px; }
+    h2 { font: 700 20px Manrope, sans-serif; letter-spacing: -.45px; margin: 0 0 5px; }
+    .section-desc { margin: 0; color: var(--muted); line-height: 1.55; }
+    .section-index { font: 700 12px Manrope, sans-serif; color: #9aa4b9; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 17px; }
+    .kpi, .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .kpi { padding: 19px 20px; min-height: 128px; position: relative; overflow: hidden; }
+    .kpi:after {
+      content: ""; width: 78px; height: 78px; border-radius: 50%; position: absolute;
+      right: -24px; top: -25px; background: var(--orb, #eef2ff);
+    }
+    .kpi-label { color: var(--muted); font-weight: 600; font-size: 12px; position: relative; z-index: 1; }
+    .kpi-value { display: block; font: 800 29px Manrope, sans-serif; margin: 12px 0 4px; letter-spacing: -.8px; position: relative; z-index: 1; }
+    .kpi-foot { color: #9aa3b5; font-size: 11px; position: relative; z-index: 1; }
+    .content-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+    .content-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { padding: 19px 20px; min-width: 0; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+    h3 { font: 700 14px Manrope, sans-serif; margin: 0; }
+    .card-sub { color: #98a1b3; font-size: 11px; line-height: 1.5; margin: 6px 0 0; }
+    .card-label { font-size: 10px; font-weight: 700; color: #7d6ad9; background: var(--purple-soft); padding: 6px 9px; border-radius: 7px; white-space: nowrap; }
+    .visual-slot {
+      min-height: 220px; margin-top: 17px; border: 1px dashed #dce2ef;
+      border-radius: 12px; background: linear-gradient(145deg, #fbfcff, #f8f9fe);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      text-align: center; color: #a0a9ba;
+    }
+    .visual-slot.tall { min-height: 290px; }
+    .slot-inner { max-width: 260px; }
+    .slot-icon {
+      width: 39px; height: 39px; display: grid; place-items: center; margin: 0 auto 10px;
+      border-radius: 12px; background: #edf1ff; color: #7185e5; font-size: 18px;
+    }
+    .slot-title { color: #78849b; font-weight: 700; font-size: 12px; margin-bottom: 5px; }
+    .slot-note { font-size: 11px; line-height: 1.55; }
+    .platform-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .platform {
+      display: flex; align-items: center; gap: 9px; padding: 9px 12px;
+      border: 1px solid var(--line); background: #fff; border-radius: 10px;
+      color: #626e84; font-size: 12px; font-weight: 600;
+    }
+    .platform-logo {
+      width: 25px; height: 25px; display: grid; place-items: center;
+      border-radius: 8px; color: white; font-size: 10px; font-weight: 800;
+      background: linear-gradient(135deg, #657cf5, #a16ce8);
+    }
+    .platform:nth-child(2) .platform-logo { background: #222; }
+    .platform:nth-child(3) .platform-logo { background: #2879d8; }
+    .platform:nth-child(4) .platform-logo { background: #20a879; }
+    .platform:nth-child(5) .platform-logo { background: #f09a45; }
+    .platform:nth-child(6) .platform-logo { background: #e66c9a; }
+    .full { grid-column: 1 / -1; }
+    .placeholder-strip {
+      border: 1px solid var(--line); background: #fff; border-radius: 12px;
+      padding: 14px 16px; color: var(--muted); font-size: 12px; margin-top: 16px;
+    }
+    .placeholder-strip strong { color: var(--ink); }
+    .footer {
+      border-top: 1px solid var(--line); margin-top: 36px; padding-top: 19px;
+      display: flex; justify-content: space-between; gap: 15px; color: #9aa3b5; font-size: 11px;
+    }
+    @media (max-width: 950px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .content-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .topbar { height: 65px; padding: 0 18px; }
+      .brand { min-width: 0; }
+      .topbar { gap: 12px; }
+      .layout { padding: 24px 16px 38px; }
+      .welcome { align-items: flex-start; flex-direction: column; }
+      .date-chip { display: none; }
+      .kpi-grid, .content-grid, .content-grid.three { grid-template-columns: 1fr; }
+      .kpi { min-height: 112px; }
+      .card { padding: 16px; }
+      .visual-slot { min-height: 190px; }
+      .footer { flex-direction: column; }
+      .section-heading { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">S</div>
+    </div>
+    <nav class="tabs-inner" aria-label="Navigation du dashboard">
+      <button class="tab active" type="button" data-target="overview">Vue générale</button>
+      <button class="tab" type="button" data-target="usage">Usage des réseaux</button>
+      <button class="tab" type="button" data-target="wellbeing">Bien-être étudiant</button>
+      <button class="tab" type="button" data-target="profiles">Profils étudiants</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">Dashboard · Vie étudiante</p>
+        <h1>Réseaux sociaux & bien-être étudiant</h1>
+        <p class="intro">Explorer les habitudes numériques des étudiants et leurs liens avec le sommeil,<br class="desktop-break"> la santé mentale et la vie académique.</p>
+      </div>
+      <div class="date-chip">Vue d’ensemble <span aria-hidden="true">⌄</span></div>
+    </div>
+
+    <div class="notice">
+      <span class="notice-icon">ⓘ</span>
+      <div><strong>À propos des données</strong><br>
+        Les données sont déclaratives. Les résultats permettront d’étudier des associations et ne démontrent pas de lien de causalité.
+        Les indicateurs et graphiques seront complétés à partir du jeu de données final.
+      </div>
+    </div>
+
+    <!-- VUE 1 : VUE GENERALE -->
+    <section class="panel active" id="overview">
+      <div class="section-heading">
+        <div><h2>Vue générale</h2><p class="section-desc">Comprendre l’échantillon, le temps passé en ligne et les plateformes utilisées.</p></div>
+        <span class="section-index">01 / 04</span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi" style="--orb:#edf1ff">
+          <span class="kpi-label">Étudiants participants</span>
+          <strong class="kpi-value">—</strong>
+          <span class="kpi-foot">Effectif total de l’échantillon</span>
+        </article>
+        <article class="kpi" style="--orb:#f0edff">
+          <span class="kpi-label">Temps d’usage quotidien</span>
+          <strong class="kpi-value">— h</strong>
+          <span class="kpi-foot">Moyenne journalière</span>
+        </article>
+        <article class="kpi" style="--orb:#eaf7f4">
+          <span class="kpi-label">Pays représentés</span>
+          <strong class="kpi-value">—</strong>
+          <span class="kpi-foot">Diversité géographique</span>
+        </article>
+        <article class="kpi" style="--orb:#fff2e9">
+          <span class="kpi-label">Plateformes étudiées</span>
+          <strong class="kpi-value">—</strong>
+          <span class="kpi-foot">Plateformes principales</span>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <article class="card">
+          <div class="card-head"><div><h3>Distribution du temps d’usage</h3><p class="card-sub">Nombre d’étudiants par tranche d’heures quotidiennes.</p></div><span class="card-label">Échantillon</span></div>
+          <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">▥</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : distribution du temps d’usage quotidien.</div></div></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h3>Plateformes les plus utilisées</h3><p class="card-sub">Répartition des étudiants selon leur plateforme principale.</p></div><span class="card-label">Plateformes</span></div>
+          <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">◉</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : répartition des plateformes principales.</div></div></div>
+        </article>
+      </div>
+      <div class="card" style="margin-top:17px">
+        <div class="card-head"><div><h3>Réseaux sociaux présents dans l’étude</h3><p class="card-sub">Repères visuels des plateformes à intégrer dans les analyses.</p></div></div>
+        <div class="platform-list">
+          <span class="platform"><span class="platform-logo">IG</span>Instagram</span>
+          <span class="platform"><span class="platform-logo">TK</span>TikTok</span>
+          <span class="platform"><span class="platform-logo">f</span>Facebook</span>
+          <span class="platform"><span class="platform-logo">WA</span>WhatsApp</span>
+          <span class="platform"><span class="platform-logo">X</span>X / Twitter</span>
+          <span class="platform"><span class="platform-logo">SC</span>Snapchat</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 2 : USAGE DES RESEAUX -->
+    <section class="panel" id="usage">
+      <div class="section-heading">
+        <div><h2>Usage des réseaux</h2><p class="section-desc">Comparer les habitudes et les niveaux d’utilisation selon les plateformes.</p></div>
+        <span class="section-index">02 / 04</span>
+      </div>
+      <div class="content-grid">
+        <article class="card">
+          <div class="card-head"><div><h3>Classement par score d’addiction moyen</h3><p class="card-sub">Comparer les scores moyens des différentes plateformes.</p></div><span class="card-label">Comparaison</span></div>
+          <div class="visual-slot tall"><div class="slot-inner"><div class="slot-icon">↕</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : classement des plateformes, score moyen et effectif (n).</div></div></div>
+          <div class="placeholder-strip">Note méthodologique : <strong>signaler les plateformes dont l’effectif est faible</strong> et préciser le seuil retenu.</div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h3>Distribution du temps d’usage par plateforme</h3><p class="card-sub">Comparer la dispersion des durées quotidiennes.</p></div><span class="card-label">Durées</span></div>
+          <div class="visual-slot tall"><div class="slot-inner"><div class="slot-icon">▤</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : minimum, quartiles, médiane et maximum par plateforme.</div></div></div>
+        </article>
+        <article class="card full">
+          <div class="card-head"><div><h3>Profil comparé de plusieurs plateformes</h3><p class="card-sub">Mettre en regard plusieurs indicateurs communs aux plateformes sélectionnées.</p></div><span class="card-label">Multi-indicateurs</span></div>
+          <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">✳</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : comparaison de trois plateformes au maximum, avec des indicateurs normalisés.</div></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VUE 3 : BIEN-ETRE ETUDIANT -->
+    <section class="panel" id="wellbeing">
+      <div class="section-heading">
+        <div><h2>Bien-être étudiant</h2><p class="section-desc">Explorer les associations entre l’usage des réseaux, le sommeil et le vécu étudiant.</p></div>
+        <span class="section-index">03 / 04</span>
+      </div>
+      <div class="content-grid">
+        <article class="card full">
+          <div class="card-head"><div><h3>Usage quotidien et sommeil</h3><p class="card-sub">Explorer la relation entre le temps passé sur les réseaux et la durée de sommeil déclarée.</p></div><span class="card-label">Relation</span></div>
+          <div class="visual-slot tall"><div class="slot-inner"><div class="slot-icon">⤢</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : nuage de points, légende, axes et éventuel seuil interactif.</div></div></div>
+          <!-- Ajouter ici les contrôles interactifs si nécessaire -->
+        </article>
+        <article class="card full">
+          <div class="card-head"><div><h3>Évolution selon la tranche d’usage</h3><p class="card-sub">Comparer les indicateurs de bien-être entre différentes tranches horaires.</p></div><span class="card-label">Par tranche</span></div>
+          <div class="content-grid three">
+            <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">☾</div><div class="slot-title">Sommeil moyen</div><div class="slot-note">Visualisation à intégrer.</div></div></div>
+            <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">♡</div><div class="slot-title">Santé mentale</div><div class="slot-note">Visualisation à intégrer.</div></div></div>
+            <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">▣</div><div class="slot-title">Impact académique</div><div class="slot-note">Visualisation à intégrer.</div></div></div>
+          </div>
+        </article>
+        <article class="card full">
+          <div class="card-head"><div><h3>Corrélations entre variables</h3><p class="card-sub">Présenter les relations statistiques entre les variables retenues.</p></div><span class="card-label">Corrélations</span></div>
+          <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">▦</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : matrice de corrélations et explication de la lecture des couleurs.</div></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VUE 4 : PROFILS ETUDIANTS -->
+    <section class="panel" id="profiles">
+      <div class="section-heading">
+        <div><h2>Profils étudiants</h2><p class="section-desc">Étudier les différences entre groupes selon les caractéristiques disponibles dans les données.</p></div>
+        <span class="section-index">04 / 04</span>
+      </div>
+      <div class="content-grid">
+        <article class="card">
+          <div class="card-head"><div><h3>Score d’addiction par genre et niveau d’études</h3><p class="card-sub">Comparer les groupes lorsque les effectifs le permettent.</p></div><span class="card-label">Profils</span></div>
+          <div class="visual-slot tall"><div class="slot-inner"><div class="slot-icon">▦</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : heatmap ou représentation adaptée aux variables disponibles.</div></div></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h3>Répartition géographique</h3><p class="card-sub">Explorer les différences entre les grandes régions représentées.</p></div><span class="card-label">Géographie</span></div>
+          <div class="visual-slot tall"><div class="slot-inner"><div class="slot-icon">◎</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter : carte ou représentation géographique selon la qualité des données.</div></div></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h3>Conflits selon le statut relationnel</h3><p class="card-sub">Comparer les scores déclarés entre les catégories disponibles.</p></div><span class="card-label">Comparaison</span></div>
+          <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">⇄</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter par l’équipe.</div></div></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><h3>Score d’addiction selon le statut relationnel</h3><p class="card-sub">Comparer les scores moyens et les effectifs par catégorie.</p></div><span class="card-label">Comparaison</span></div>
+          <div class="visual-slot"><div class="slot-inner"><div class="slot-icon">⌁</div><div class="slot-title">Emplacement de la visualisation</div><div class="slot-note">À compléter par l’équipe.</div></div></div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>SocialPulse · Projet de datavisualisation · Groupe 07</span>
+      <span>Structure de travail — visualisations à intégrer</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Navigation entre les quatre vues du dashboard.
+  const tabs = document.querySelectorAll(".tab");
+  const panels = document.querySelectorAll(".panel");
+
+  function showPanel(id) {
+    panels.forEach(panel => panel.classList.toggle("active", panel.id === id));
+    tabs.forEach(tab => {
+      const active = tab.dataset.target === id;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      const id = tab.dataset.target;
+      showPanel(id);
+      history.replaceState(null, "", "#" + id);
+    });
+  });
+
+  const initialPanel = location.hash.slice(1);
+  if (initialPanel && document.getElementById(initialPanel)?.classList.contains("panel")) {
+    showPanel(initialPanel);
+  }
+</script>
+</body>
+</html>
