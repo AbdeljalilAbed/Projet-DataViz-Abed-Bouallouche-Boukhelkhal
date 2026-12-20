@@ -2,7 +2,6 @@
 
 Projet de visualisation interactive de données — Université Lyon 1 · Master 2 · 2026–2027 (Groupe 07)
 
-🔗 **Visualisation en ligne :** https://<votre-org>.github.io/Projet-DataViz-Abed-Bouallouche-Boukhelkhal/
 
 ## Objectif
 
