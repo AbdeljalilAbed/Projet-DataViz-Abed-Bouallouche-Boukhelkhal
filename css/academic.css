@@ -1,0 +1,56 @@
+/* Tout est limité à l'écran du PC : le décor et les autres objets restent inchangés. */
+#academic .ac-root {
+  --ac-ink:#263e34; --ac-muted:#53685e; --ac-green:#426e5b; --ac-blue:#526f83; --ac-clay:#a06b41; --ac-paper:#fffdf6;
+  color:var(--ac-ink); min-width:0; padding:12px 0 18px; font-variant-numeric:tabular-nums;
+}
+#academic .ac-title { font-size:clamp(22px,2.1vw,30px); line-height:1.2; margin:0 0 6px; color:var(--ac-ink); }
+#academic .ac-desc { margin:0 0 12px; color:var(--ac-muted); font-size:13px; line-height:1.5; }
+#academic .ac-toolbar { display:flex; flex-wrap:wrap; gap:10px 12px; align-items:flex-end; background:#edf0e7; border:1px solid #d5dacd; border-radius:9px; padding:13px; margin:16px 0; }
+#academic .ac-controls { display:flex; flex-wrap:wrap; align-items:flex-end; gap:9px; flex:1; min-width:0; }
+#academic .ac-field { display:flex; flex-direction:column; gap:4px; flex:0 1 auto; min-width:90px; max-width:100%; }
+#academic .ac-field span { font-size:12px; color:#40584b; font-weight:650; }
+#academic .ac-field select, #academic .ac-reset, #academic .ac-chip { color:#263e34; font:inherit; font-size:13px; min-height:38px; border:1px solid #b9c9b9; border-radius:6px; background:#fffdf6; padding:7px 9px; max-width:100%; }
+#academic .ac-reset { background:var(--ac-green); color:white; border-color:var(--ac-green); font-weight:650; cursor:pointer; }
+#academic .ac-chip { min-height:30px; background:#e2ebdb; cursor:pointer; }
+#academic .ac-status { margin:0; flex-basis:100%; font-size:13px; font-weight:650; }
+#academic .ac-chips:empty { display:none; }
+#academic .ac-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 0 18px; }
+#academic .ac-kpi { background:#fffdf6; border:1px solid #dfdfd1; padding:13px; border-radius:8px; min-width:0; display:flex; flex-direction:column; gap:6px; }
+#academic .ac-kpi span { color:var(--ac-muted); font-size:12px; font-weight:650; }
+#academic .ac-kpi strong { color:var(--ac-green); font-size:clamp(17px,2vw,27px); line-height:1.2; }
+#academic .ac-kpi small { color:var(--ac-muted); font-size:11px; }
+#academic .ac-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+#academic .ac-card { background:#fffdf6; border:1px solid #dfdfd1; box-shadow:0 2px 6px #263e3410; border-radius:9px; padding:18px; min-width:0; }
+#academic .ac-card h3 { font-size:17px; color:var(--ac-ink); margin:0 0 5px; }
+#academic .ac-chart { min-width:0; overflow-x:auto; }
+#academic .ac-chart-controls { padding:10px 0 14px; }
+#academic .ac-svg { display:block; width:100%; height:auto; max-width:850px; margin:0 auto; font-family:inherit; min-width:460px; }
+#academic .ac-axis { color:#a0afa2; }
+#academic .ac-axis text { font-size:12px; fill:#40564a; }
+#academic .ac-axis-label { font-size:12px; fill:#40564a; }
+#academic .ac-value { font-size:12px; font-weight:650; fill:#263e34; }
+#academic .ac-cell-label { font-size:11px; font-weight:650; }
+#academic .ac-note, #academic .ac-legend { font-size:12px; line-height:1.55; color:var(--ac-muted); margin:10px 0 0; }
+#academic .ac-insight { padding:10px 12px; background:#eaf0e5; border-left:3px solid var(--ac-green); color:var(--ac-ink); font-size:13px; line-height:1.5; margin:12px 0 0; border-radius:3px; }
+#academic .ac-ramp { display:flex; flex-wrap:wrap; align-items:center; gap:7px; color:var(--ac-muted); font-size:12px; margin:8px 0 0; }
+#academic .ac-ramp span:nth-child(3) { width:110px; height:12px; border-radius:3px; }
+#academic .ac-empty { color:var(--ac-muted); padding:15px 0; font-size:13px; }
+#academic svg [role="button"] { cursor:pointer; }
+#academic .ac-root :focus-visible { outline:2px solid #a06b41; outline-offset:2px; }
+#academic svg [tabindex]:hover, #academic svg [tabindex]:focus-visible { stroke:#a06b41; stroke-width:2px; }
+.ac-tooltip { position:fixed; z-index:9999; pointer-events:none; max-width:min(330px,calc(100vw - 20px)); background:#263e34; color:#fffdf6; box-shadow:0 4px 12px #263e3433; border-radius:7px; padding:9px 12px; font-size:12px; line-height:1.5; }
+.ac-tooltip[hidden] {display:none;}
+@media (min-width:1450px) { #academic .ac-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:760px) {
+  #academic .ac-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
+  #academic .ac-card {padding:12px;}
+  #academic .ac-field {flex:1 1 120px;}
+  #academic .ac-field select {width:100%; min-height:44px;}
+}
+/* Boxplots : repères et effectifs lisibles, sans charger le graphique. */
+#academic .ac-gridlines {color:#d9dfd5;}
+#academic .ac-gridlines .domain {display:none;}
+#academic .ac-box-count {font-size:10px;fill:#53685e;}
+#academic .ac-box-target {cursor:pointer;}
+/* Une seule carte finale prend toute la largeur sur grand écran. */
+@media (min-width:1450px) {#academic .ac-card:last-child {grid-column:1/-1;}}

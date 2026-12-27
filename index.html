@@ -10,10 +10,6 @@
     <title>Réseaux sociaux & bien-être étudiant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <style>
       :root {
         --ink: #17213b;
@@ -460,15 +456,35 @@
         }
       }
     </style>
+      <link rel="stylesheet" href="css/overview.css?v=3" />
+      <link rel="stylesheet" href="css/room.css" />
+      <link rel="stylesheet" href="css/academic.css?v=2">
+      <style>
+        /* Cadrage de la chambre : priorité à la partie haute.
+           Le conteneur entier (image + zones cliquables) est déplacé. */
+        body[data-view="room"] #room-scene .room-media {
+          top: 0;
+          transform: translateX(-50%);
+        }
+        body[data-view="room"] #room-scene.zooming .room-media {
+          transform: translateX(-50%) scale(2.2);
+        }
+        /* Même cadrage pour la chambre floutée derrière les analyses. */
+        body:not([data-view="room"]) .app::before {
+          background-position: center top, center top;
+        }
+      </style>
   </head>
-  <body>
+  <body data-view="room">
     <div class="app">
-      <header class="topbar">
+      <header class="topbar room-topbar">
+        <a class="room-brand" href="#room" data-target="room">Groupe 7</a>
         <!-- <div class="brand">
           <div class="brand-mark" aria-hidden="true">S</div>
         </div> -->
         <nav class="tabs-inner" aria-label="Navigation du dashboard">
-          <button class="tab active" type="button" data-target="overview">
+          <button class="tab active" type="button" data-target="room" aria-current="page">Ma chambre</button>
+          <button class="tab" type="button" data-target="overview">
             Vue générale
           </button>
           <button class="tab" type="button" data-target="usage">
@@ -484,144 +500,72 @@
       </header>
 
       <main class="layout">
-        <div class="welcome">
+        <div class="welcome" id="analysis-intro">
           <div>
-            <p class="eyebrow">Dashboard · Vie étudiante</p>
-            <h1>Réseaux sociaux & bien-être étudiant</h1>
-            <p class="intro">
-              Explorer les habitudes numériques des étudiants et leurs liens
-              avec le sommeil,<br class="desktop-break" />
-              la santé mentale et la vie académique.
-            </p>
+            <p class="eyebrow" id="object-context">Ma chambre</p>
+            <h1 id="object-title">Une journée dans la vie d’un étudiant</h1>
           </div>
-          <div class="date-chip">
-            Vue d’ensemble <span aria-hidden="true">⌄</span>
-          </div>
+          <button class="room-back" type="button" data-target="room">← Retour à ma chambre</button>
         </div>
 
-        <div class="notice">
-          <span class="notice-icon">ⓘ</span>
-          <div>
-            <strong>À propos des données</strong><br />
-            Les données sont déclaratives. Les résultats permettront d’étudier
-            des associations et ne démontrent pas de lien de causalité. Les
-            indicateurs et graphiques seront complétés à partir du jeu de
-            données final.
+        
+
+        <!-- Compatibilité avec room.js : aucun bandeau affiché. -->
+        <div id="analysis-notice" hidden style="display: none !important;"></div>
+
+        <!-- Accueil : une seule image et six cibles réutilisables. -->
+        <section class="panel active" id="room" aria-labelledby="room-heading">
+          <div class="room-heading">
+            <h1 id="room-heading">Une journée dans la vie d’un étudiant — Groupe 7</h1>
+            <p>Explore les objets pour découvrir les habitudes numériques des étudiants.</p>
           </div>
-        </div>
+          <div class="room-scene" id="room-scene">
+            <div class="room-media" id="room-media">
+            <img class="room-image" src="assets/room/chambre.jpg?v=4" alt="Chambre étudiante avec une affiche Une journée dans la vie d’un étudiant — Groupe 7, un tableau en liège, un lit, un smartphone, un journal, un ordinateur et une carte étudiante" width="1800" height="1014">
+            <div class="room-hotspots">
+              <button type="button" class="room-hotspot" data-target="overview" style="--x:53%;--y:20%;--w:35%;--h:39%" aria-label="Tableau en liège, vue générale"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Vue générale</span></button>
+              <button type="button" class="room-hotspot" data-target="sleep" style="--x:17%;--y:57%;--w:28%;--h:40%" aria-label="Lit, sommeil"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Sommeil</span></button>
+              <button type="button" class="room-hotspot" data-target="usage" style="--x:53%;--y:60%;--w:9%;--h:12%" aria-label="Smartphone, usage des réseaux"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Réseaux</span></button>
+              <button type="button" class="room-hotspot" data-target="academic" style="--x:73%;--y:46%;--w:16%;--h:22%" aria-label="Ordinateur, vie académique"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Études</span></button>
+              <button type="button" class="room-hotspot" data-target="wellbeing" style="--x:66%;--y:64%;--w:12%;--h:11%" aria-label="Journal, bien-être étudiant"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Mon journal</span></button>
+              <button type="button" class="room-hotspot" data-target="profiles" style="--x:82%;--y:68%;--w:12%;--h:10%" aria-label="Carte étudiante, profils"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Mon profil</span></button>
+            </div>
+            </div>
+          </div>
+          <nav class="room-shortcuts" aria-label="Objets de la chambre">
+            <button type="button" data-target="overview">Tableau</button>
+            <button type="button" data-target="usage">Téléphone</button>
+            <button type="button" data-target="sleep">Lit</button>
+            <button type="button" data-target="wellbeing">Journal</button>
+            <button type="button" data-target="academic">Ordinateur</button>
+            <button type="button" data-target="profiles">Carte étudiante</button>
+          </nav>
+        </section>
+
+        <nav class="room-subnav" id="wellbeing-subnav" aria-label="Thèmes du bien-être" hidden>
+          <button type="button" data-target="sleep">Sommeil</button>
+          <button type="button" data-target="wellbeing">Santé mentale et vie sociale</button>
+          <button type="button" data-target="academic">Vie académique</button>
+        </nav>
 
         <!-- VUE 1 : VUE GENERALE -->
-        <section class="panel active" id="overview">
-          <div class="section-heading">
-            <div>
-              <h2>Vue générale</h2>
-              <p class="section-desc">
-                Comprendre l’échantillon, le temps passé en ligne et les
-                plateformes utilisées.
-              </p>
-            </div>
-            <span class="section-index">01 / 04</span>
-          </div>
-
-          <div class="kpi-grid">
-            <article class="kpi" style="--orb: #edf1ff">
-              <span class="kpi-label">Étudiants participants</span>
-              <strong class="kpi-value">—</strong>
-              <span class="kpi-foot">Effectif total de l’échantillon</span>
-            </article>
-            <article class="kpi" style="--orb: #f0edff">
-              <span class="kpi-label">Temps d’usage quotidien</span>
-              <strong class="kpi-value">— h</strong>
-              <span class="kpi-foot">Moyenne journalière</span>
-            </article>
-            <article class="kpi" style="--orb: #eaf7f4">
-              <span class="kpi-label">Pays représentés</span>
-              <strong class="kpi-value">—</strong>
-              <span class="kpi-foot">Diversité géographique</span>
-            </article>
-            <article class="kpi" style="--orb: #fff2e9">
-              <span class="kpi-label">Plateformes étudiées</span>
-              <strong class="kpi-value">—</strong>
-              <span class="kpi-foot">Plateformes principales</span>
-            </article>
-          </div>
-
-          <div class="content-grid">
-            <article class="card">
-              <div class="card-head">
+        <section class="panel" id="overview">
+          <div class="object-board">
+            <div class="board-paper">
+              <!-- La vue générale est générée par overview.js à partir des CSV. -->
+              <div class="section-heading">
                 <div>
-                  <h3>Distribution du temps d’usage</h3>
-                  <p class="card-sub">
-                    Nombre d’étudiants par tranche d’heures quotidiennes.
-                  </p>
-                </div>
-                <span class="card-label">Échantillon</span>
-              </div>
-              <div class="visual-slot">
-                <div class="slot-inner">
-                  <div class="slot-icon">▥</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : distribution du temps d’usage quotidien.
-                  </div>
+                  <h2>Vue générale</h2>
+                  <p class="section-desc" role="status">Chargement des données et de la carte…</p>
                 </div>
               </div>
-            </article>
-            <article class="card">
-              <div class="card-head">
-                <div>
-                  <h3>Plateformes les plus utilisées</h3>
-                  <p class="card-sub">
-                    Répartition des étudiants selon leur plateforme principale.
-                  </p>
-                </div>
-                <span class="card-label">Plateformes</span>
-              </div>
-              <div class="visual-slot">
-                <div class="slot-inner">
-                  <div class="slot-icon">◉</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : répartition des plateformes principales.
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div>
-          <div class="card" style="margin-top: 17px">
-            <div class="card-head">
-              <div>
-                <h3>Réseaux sociaux présents dans l’étude</h3>
-                <p class="card-sub">
-                  Repères visuels des plateformes à intégrer dans les analyses.
-                </p>
-              </div>
-            </div>
-            <div class="platform-list">
-              <span class="platform"
-                ><span class="platform-logo">IG</span>Instagram</span
-              >
-              <span class="platform"
-                ><span class="platform-logo">TK</span>TikTok</span
-              >
-              <span class="platform"
-                ><span class="platform-logo">f</span>Facebook</span
-              >
-              <span class="platform"
-                ><span class="platform-logo">WA</span>WhatsApp</span
-              >
-              <span class="platform"
-                ><span class="platform-logo">X</span>X / Twitter</span
-              >
-              <span class="platform"
-                ><span class="platform-logo">SC</span>Snapchat</span
-              >
             </div>
           </div>
         </section>
 
         <!-- VUE 2 : USAGE DES RESEAUX -->
         <section class="panel" id="usage">
+<div class="object-phone"><div class="phone-camera" aria-hidden="true"></div><div class="phone-screen" tabindex="0" aria-label="Écran du téléphone">
           <div class="section-heading">
             <div>
               <h2>Usage des réseaux</h2>
@@ -630,7 +574,6 @@
                 plateformes.
               </p>
             </div>
-            <span class="section-index">02 / 04</span>
           </div>
           <div class="content-grid">
             <article class="card">
@@ -705,28 +648,30 @@
               </div>
             </article>
           </div>
-        </section>
+        
+</div><div class="phone-homebar" aria-hidden="true"></div></div>
+</section>
 
         <!-- VUE 3 : BIEN-ETRE ETUDIANT -->
         <section class="panel" id="wellbeing">
+<div class="object-journal"><div class="journal-ribbon" aria-hidden="true"></div><div class="journal-spread">
           <div class="section-heading">
             <div>
-              <h2>Bien-être étudiant</h2>
+              <h2>Mon journal</h2>
               <p class="section-desc">
                 Explorer les associations entre l’usage des réseaux, le sommeil
                 et le vécu étudiant.
               </p>
             </div>
-            <span class="section-index">03 / 04</span>
           </div>
-          <div class="content-grid">
+          <div class="journal-pages">
+<div class="journal-page journal-left">
             <article class="card full">
               <div class="card-head">
                 <div>
-                  <h3>Usage quotidien et sommeil</h3>
+                  <h3>Addiction et santé mentale</h3>
                   <p class="card-sub">
-                    Explorer la relation entre le temps passé sur les réseaux et
-                    la durée de sommeil déclarée.
+                    Explorer la relation entre le score d’addiction et la santé mentale déclarée.
                   </p>
                 </div>
                 <span class="card-label">Relation</span>
@@ -743,6 +688,7 @@
               </div>
               <!-- Ajouter ici les contrôles interactifs si nécessaire -->
             </article>
+            </div><div class="journal-page journal-right">
             <article class="card full">
               <div class="card-head">
                 <div>
@@ -758,7 +704,7 @@
                 <div class="visual-slot">
                   <div class="slot-inner">
                     <div class="slot-icon">☾</div>
-                    <div class="slot-title">Sommeil moyen</div>
+                    <div class="slot-title">Conflits liés aux réseaux</div>
                     <div class="slot-note">Visualisation à intégrer.</div>
                   </div>
                 </div>
@@ -772,7 +718,7 @@
                 <div class="visual-slot">
                   <div class="slot-inner">
                     <div class="slot-icon">▣</div>
-                    <div class="slot-title">Impact académique</div>
+                    <div class="slot-title">Score d’addiction</div>
                     <div class="slot-note">Visualisation à intégrer.</div>
                   </div>
                 </div>
@@ -800,11 +746,39 @@
                 </div>
               </div>
             </article>
+          </div></div>
+        
+</div></div>
+</section>
+
+        <section class="panel room-night" id="sleep">
+<div class="object-night"><div class="night-clock" aria-hidden="true"><span>22:30</span><small>MODE NUIT</small></div><div class="night-paper">
+          <div class="section-heading"><div><h2>Sommeil</h2><p class="section-desc">Explorer les liens entre sommeil, temps d’usage et addiction.</p></div></div>
+          <div class="content-grid">
+            <article class="card"><h3>Distribution des heures de sommeil</h3><div class="visual-slot" id="sleep-distribution">Histogramme à intégrer</div></article>
+            <article class="card"><h3>Usage des réseaux et sommeil</h3><div class="visual-slot" id="sleep-usage">Nuage de points à intégrer</div></article>
+            <article class="card full"><h3>Sommeil par tranche d’usage</h3><div class="visual-slot" id="sleep-boxplot">Boxplots à intégrer</div></article>
           </div>
-        </section>
+        
+</div></div>
+</section>
+
+        <section class="panel" id="academic">
+<div class="object-laptop"><div class="laptop-lid"><div class="laptop-camera" aria-hidden="true"></div><div class="laptop-screen" tabindex="0" aria-label="Écran de l’ordinateur"><div class="laptop-browser" aria-hidden="true"><i></i><i></i><i></i><span>Mon espace d’études</span></div>
+          <div class="section-heading"><div><h2>Vie académique</h2><p class="section-desc">Études, présence en cours et habitudes numériques.</p></div></div>
+          <div class="content-grid">
+            <article class="card"><h3>Temps consacré aux études et aux réseaux</h3><div class="visual-slot" id="academic-time">Graphique comparatif à intégrer</div></article>
+            <article class="card"><h3>Impact académique déclaré</h3><div class="visual-slot" id="academic-impact">Barres empilées à intégrer</div></article>
+            <article class="card"><h3>Présence en cours selon l’usage</h3><div class="visual-slot" id="academic-attendance">Boxplots à intégrer</div></article>
+            <article class="card"><h3>Productivité, études et réseaux</h3><div class="visual-slot" id="academic-productivity">Heatmap à intégrer</div></article>
+          </div>
+        
+</div></div><div class="laptop-hinge" aria-hidden="true"></div><div class="laptop-base" aria-hidden="true"><div class="laptop-keyboard"></div><div class="laptop-trackpad"></div></div></div>
+</section>
 
         <!-- VUE 4 : PROFILS ETUDIANTS -->
         <section class="panel" id="profiles">
+<div class="object-card"><div class="id-card-header"><span>Carte étudiante</span><span>Groupe 7</span></div>
           <div class="section-heading">
             <div>
               <h2>Profils étudiants</h2>
@@ -813,7 +787,6 @@
                 disponibles dans les données.
               </p>
             </div>
-            <span class="section-index">04 / 04</span>
           </div>
           <div class="content-grid">
             <article class="card">
@@ -897,7 +870,9 @@
               </div>
             </article>
           </div>
-        </section>
+        
+</div>
+</section>
 
         <footer class="footer">
           <span>Projet de datavisualisation · Groupe 07</span>
@@ -905,37 +880,8 @@
       </main>
     </div>
 
-    <script>
-      // Navigation entre les quatre vues du dashboard.
-      const tabs = document.querySelectorAll(".tab");
-      const panels = document.querySelectorAll(".panel");
-
-      function showPanel(id) {
-        panels.forEach((panel) =>
-          panel.classList.toggle("active", panel.id === id),
-        );
-        tabs.forEach((tab) => {
-          const active = tab.dataset.target === id;
-          tab.classList.toggle("active", active);
-          tab.setAttribute("aria-selected", String(active));
-        });
-      }
-
-      tabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const id = tab.dataset.target;
-          showPanel(id);
-          history.replaceState(null, "", "#" + id);
-        });
-      });
-
-      const initialPanel = location.hash.slice(1);
-      if (
-        initialPanel &&
-        document.getElementById(initialPanel)?.classList.contains("panel")
-      ) {
-        showPanel(initialPanel);
-      }
-    </script>
+    <script src="JavaScript/room.js" defer></script>
+    <script src="JavaScript/vendor/d3.v7.min.js"></script>
+    <script type="module" src="JavaScript/main.js?v=6"></script>
   </body>
 </html>
