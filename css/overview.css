@@ -1,0 +1,124 @@
+/* Vue générale — tableau de bord descriptif sur le tableau en liège.
+   Scope #overview : les autres objets ne sont pas modifiés. */
+#analysis-notice { display:none !important; }
+#overview .ov-root {
+    --ov-ink:#263e34; --ov-muted:#53685e; --ov-line:#d8e1d7;
+    --ov-paper:#fffdf6; --ov-green:#426e5b; --ov-blue:#526f83;
+    font-variant-numeric:tabular-nums;
+    min-width:0;
+}
+#overview .ov-heading { margin:0 0 18px; color:#fffdf5; }
+#overview .ov-heading h2 { font-size:clamp(23px,2.4vw,32px); margin:0 0 6px; color:#fffdf5; }
+#overview .ov-heading p { color:#fffdf5; margin:0; font-size:14px; }
+#overview .ov-datasets, #overview .ov-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+#overview .ov-root .ov-paper, #overview .ov-root .ov-dataset {
+    background:var(--ov-paper); color:var(--ov-ink);
+    border:1px solid #e5dfcd; border-radius:4px;
+    box-shadow:3px 4px 12px #50391f26; padding:24px;
+    min-width:0; position:relative;
+}
+#overview .ov-root .ov-paper::before, #overview .ov-root .ov-dataset::before {
+    content:""; position:absolute; border-radius:50%; top:6px; left:50%;
+    width:9px; height:9px; background:#a74d36; box-shadow:1px 2px 3px #55333366;
+}
+#overview .ov-root .ov-dataset { border-top:4px solid var(--dataset-color); }
+#overview .ov-source { font-size:12px; color:var(--dataset-color); font-weight:700; margin-bottom:5px; display:block; }
+#overview .ov-root h3 { font-size:clamp(16px,1.3vw,19px); line-height:1.35; color:var(--ov-ink); margin:0 0 7px; }
+#overview .ov-root .ov-count { display:block; font-size:clamp(32px,4vw,55px); line-height:1.1; color:var(--dataset-color); margin:14px 0 3px; letter-spacing:-1.5px; }
+#overview .ov-description { font-size:13px; line-height:1.55; color:var(--ov-muted); margin:0 0 10px; }
+#overview .ov-stats { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px 16px; border-top:1px solid var(--ov-line); padding:13px 0 0; margin:13px 0 0; }
+#overview .ov-stats dt { color:var(--ov-muted); font-size:13px; }
+#overview .ov-stats dd { margin:0; color:var(--ov-ink); text-align:right; font-size:13px; font-weight:650; }
+#overview .ov-toolbar { padding:17px 18px; margin:20px 0; background:#f6f7ee; border:1px solid #d5dacd; border-radius:7px; color:var(--ov-ink); }
+#overview .ov-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:space-between; }
+#overview .ov-filters { display:flex; flex:1; flex-wrap:wrap; align-items:flex-end; gap:10px; min-width:0; }
+#overview .ov-field { display:flex; flex-direction:column; gap:5px; min-width:85px; max-width:100%; flex:0 1 auto; }
+#overview .ov-field span { font-size:12px; font-weight:650; color:#455a4f; }
+#overview .ov-root select, #overview .ov-root button { font:inherit; }
+#overview .ov-field select { min-height:38px; max-width:190px; width:100%; border:1px solid #b9c9b9; border-radius:6px; padding:7px 8px; background:#fffef9; color:#293e34; font-size:13px; }
+#overview .ov-reset, #overview .ov-quick { min-height:38px; padding:8px 11px; border-radius:6px; font-size:12px; font-weight:650; cursor:pointer; }
+#overview .ov-reset { border:1px solid #426e5b; color:#fff; background:#426e5b; }
+#overview .ov-reset:hover { background:#315343; }
+#overview .ov-quick { border:1px solid #b9c9b9; color:#365a48; background:#fffef8; }
+#overview .ov-quick[aria-pressed="true"] { background:#dce9db; border-color:#426e5b; }
+#overview .ov-status { font-size:13px; line-height:1.55; color:#364e41; font-weight:650; border-top:1px solid #d8e1d7; padding-top:10px; margin-top:12px; }
+#overview .ov-chips { display:flex; flex-wrap:wrap; gap:6px; }
+#overview .ov-chips:not(:empty) { margin-top:9px; }
+#overview .ov-chip { color:#2f5c46; background:#e4eee1; border:1px solid #aebfae; border-radius:16px; padding:5px 10px; font-size:12px; cursor:pointer; }
+#overview .ov-wide { grid-column:1/-1; }
+#overview .ov-card-head { margin:0 0 15px; }
+#overview .overview-chart { margin:0; min-height:0; color:var(--ov-ink); min-width:0; }
+#overview .ov-legend { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0 0 17px; }
+#overview .ov-legend button, #overview .ov-legend span { display:inline-flex; align-items:center; flex-wrap:nowrap; gap:6px; font-size:12px; color:var(--ov-ink); padding:5px 7px; border:1px solid transparent; background:transparent; border-radius:5px; }
+#overview .ov-legend button { cursor:pointer; }
+#overview .ov-legend button:hover, #overview .ov-legend button[aria-pressed="true"] { background:#eaf1e6; border-color:#c5d5c6; }
+#overview .ov-source-legend button[aria-pressed="false"] { opacity:.58; text-decoration:line-through; }
+#overview .ov-legend i { width:11px; height:11px; border-radius:2px; display:inline-block; flex:0 0 11px; }
+#overview .ov-stacked-group { margin:14px 0 18px; }
+#overview .ov-row-title { margin:0 0 7px; color:var(--ov-ink); font-size:13px; font-weight:650; }
+#overview .ov-stack { height:39px; display:flex; gap:0; width:100%; background:#e6e9e1; border-radius:4px; position:relative; }
+#overview .ov-segment { border:0; outline-offset:2px; flex:none; height:100%; display:flex; align-items:center; justify-content:center; min-width:0; color:#fff; font-weight:700!important; font-size:12px!important; padding:0; cursor:pointer; white-space:nowrap; overflow:hidden; }
+#overview .ov-segment:first-child { border-radius:4px 0 0 4px; }
+#overview .ov-segment:last-child { border-radius:0 4px 4px 0; }
+#overview .ov-segment:only-child { border-radius:4px; }
+#overview .ov-dim { opacity:.35; }
+#overview .ov-stack-values { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:6px; }
+#overview .ov-value { color:var(--ov-muted); font-size:12px!important; border:0; background:none; padding:5px 0; text-align:left; cursor:pointer; }
+#overview .ov-value[aria-pressed="true"] { color:#244b36; text-decoration:underline; font-weight:700!important; }
+#overview .ov-svg { display:block; width:100%; height:auto; overflow:visible; font-family:inherit; }
+#overview .ov-axis text, #overview .ov-gridlines text, #overview .ov-axis-title { fill:#40564a; font-size:12px; }
+#overview .ov-gridlines .domain { stroke:none; }
+#overview .ov-gridlines .tick line { stroke:#e3e7df; }
+#overview .ov-axis .domain, #overview .ov-axis .tick line { stroke:#aebdb1; }
+#overview .ov-age-mark { cursor:pointer; transition:opacity .15s ease; }
+#overview .ov-map-svg { overflow:hidden; background:#f6f5eb; border-radius:5px; touch-action:pan-y; }
+#overview .ov-map-svg path[role="button"] { cursor:pointer; }
+#overview .ov-map-svg path[role="button"]:hover { stroke:#a5653d; stroke-width:1.8px; }
+#overview .ov-chart-help { color:var(--ov-muted); font-size:12px; line-height:1.5; margin:10px 0 0; }
+#overview .ov-hbar { display:block; width:100%; color:var(--ov-ink); border:0; padding:9px 0; text-align:left; background:transparent; cursor:pointer; }
+#overview .ov-hbar-label { display:flex; align-items:baseline; gap:8px; justify-content:space-between; font-size:13px; line-height:1.4; }
+#overview .ov-hbar small { color:var(--ov-muted); font-size:11px; display:block; margin-top:4px; }
+#overview .ov-track { height:15px; width:100%; background:#e5e9e0; border-radius:3px; margin-top:5px; }
+#overview .ov-fill { display:block; height:100%; background:#527b68; border-radius:3px; transition:width .20s ease; }
+#overview .ov-hbar[aria-pressed="true"] .ov-fill, #overview .ov-country-row[aria-pressed="true"] .ov-fill { background:#b4774b; }
+#overview .ov-hbar:hover .ov-track, #overview .ov-country-row:hover .ov-track { outline:1px solid #9ab6a2; outline-offset:2px; }
+#overview .ov-geography { display:grid; grid-template-columns:minmax(0,2fr) minmax(210px,1fr); gap:22px; align-items:start; }
+#overview .ov-map { min-width:0; }
+#overview .ov-country-list { border-left:1px solid var(--ov-line); padding-left:19px; min-width:0; }
+#overview .ov-country-list h4 { font-size:14px; margin:0 0 5px; color:var(--ov-ink); }
+#overview .ov-country-row { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; border:0; background:none; cursor:pointer; padding:5px 0; text-align:left; font-size:12px!important; color:var(--ov-ink); }
+#overview .ov-country-row .ov-track { grid-column:1/-1; height:9px; margin-top:3px; }
+#overview .ov-map-controls { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+#overview .ov-map-controls button { border:1px solid #bdc9bc; background:#fffef8; color:#3e5b49; padding:6px 9px; border-radius:5px; cursor:pointer; font-size:12px; }
+#overview .ov-map-key { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ov-muted); margin:8px 0; flex-wrap:wrap; }
+#overview .ov-map-key i { width:13px; height:13px; border:1px solid #b7c1b4; border-radius:2px; }
+#overview .ov-map-ramp { width:min(125px,25vw); height:13px; border-radius:2px; }
+#overview .ov-empty { color:#53685e; line-height:1.55; font-size:13px; padding:17px 0; }
+#overview .ov-board-note { color:#fffdf7; font-size:12px; line-height:1.55; margin:15px 0 0; }
+#overview .ov-root button:focus-visible, #overview .ov-root select:focus-visible,
+#overview .ov-root [tabindex]:focus-visible { outline:2px solid #a56a45; outline-offset:3px; }
+#overview .ov-root svg [tabindex]:focus-visible { stroke:#a56a45; stroke-width:2px; }
+.ov-tooltip { position:fixed; z-index:9999; pointer-events:none; max-width:min(310px,calc(100vw - 20px)); padding:9px 12px; border:1px solid #466454; background:#263e34; color:#fffdf7; font-size:12px; line-height:1.5; border-radius:6px; box-shadow:0 4px 14px #253c3333; white-space:normal; }
+.ov-tooltip[hidden] { display:none; }
+@media (max-width:900px) {
+    #overview .ov-geography { grid-template-columns:minmax(0,1fr); gap:18px; }
+    #overview .ov-country-list { border-left:0; border-top:1px solid var(--ov-line); padding:14px 0 0; }
+}
+@media (max-width:640px) {
+    #overview .ov-datasets, #overview .ov-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+    #overview .ov-root .ov-paper, #overview .ov-root .ov-dataset { padding:18px 12px 15px; }
+    #overview .ov-toolbar { padding:12px 10px; }
+    #overview .ov-field { flex:1 1 110px; }
+    #overview .ov-field select { max-width:none; }
+    #overview .ov-field select, #overview .ov-reset, #overview .ov-quick { min-height:44px; }
+    #overview .ov-stack { height:34px; }
+    #overview .ov-segment { font-size:10px!important; }
+    #overview .ov-value { min-height:33px; }
+}
+@media (prefers-reduced-motion:reduce) {
+    #overview .ov-root * { transition:none !important; }
+}
+
+/* Renforce la lisibilité des contrôles sur le liège. */
+#overview .ov-root .ov-toolbar { box-shadow:0 2px 6px #50391f18; }
+#overview .ov-heading h2, #overview .ov-heading p, #overview .ov-board-note { color:#302b24; text-shadow:none; }
