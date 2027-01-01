@@ -1,0 +1,532 @@
+/* Chambre et navigation : styles indépendants des graphiques D3. */
+:root {
+  --room-ink: #293d35;
+  --room-sage: #557565;
+  --room-paper: #faf7ee;
+  --room-muted: #637169;
+  --room-accent: #bb6b49;
+}
+body[data-view="room"] { background: var(--room-paper); }
+.room-topbar {
+  background: #fffdf6;
+  gap: 20px;
+}
+.room-brand {
+  font-family: Manrope, sans-serif;
+  color: var(--room-ink);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -.9px;
+  white-space: nowrap;
+}
+.room-brand span { color: var(--room-accent); }
+.room-topbar .tab.active { background: #dde8dc; color: #284b3c; }
+.room-heading { margin: 4px 0 20px; }
+.room-heading h1 { font-size: clamp(24px, 3.4vw, 36px); color: var(--room-ink); }
+.room-heading p { color: var(--room-muted); margin: 8px 0 0; line-height: 1.5; }
+.room-scene {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #d7c8ad;
+  box-shadow: 0 12px 35px #263b3121;
+  isolation: isolate;
+}
+.room-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%);
+  transition: transform 390ms cubic-bezier(.22,.75,.22,1), filter 390ms;
+}
+.room-hotspots { position: absolute; inset: 0; transition: opacity 210ms; }
+.room-scene.zooming .room-image { transform: scale(2.35); filter: brightness(.84); }
+.room-scene.zooming .room-hotspots { opacity: 0; pointer-events: none; }
+.room-hotspot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.room-hotspot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 9px; }
+.room-dot {
+  height: 30px;
+  width: 30px;
+  border-radius: 50%;
+  border: 2px solid #fffdf6;
+  color: white;
+  font-size: 20px;
+  background: var(--room-sage);
+  box-shadow: 0 2px 8px #122c2a75;
+  display: grid;
+  place-items: center;
+  transition: transform 180ms, background 180ms;
+}
+.room-hotspot:hover .room-dot, .room-hotspot:focus-visible .room-dot {
+  background: var(--room-accent);
+  transform: scale(1.16);
+}
+.room-label {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 17px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: #fffdf6ec;
+  color: var(--room-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 7px #263b3129;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.room-shortcuts, .room-subnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+.room-shortcuts { justify-content: center; }
+.room-shortcuts button, .room-subnav button, .room-back {
+  padding: 9px 13px;
+  background: #fffdf6;
+  border: 1px solid #d6dfd4;
+  border-radius: 8px;
+  color: #385648;
+  cursor: pointer;
+  font-weight: 600;
+}
+.room-shortcuts button:hover, .room-subnav button:hover, .room-back:hover { background: #e4ede2; }
+.room-subnav button[aria-current="page"] { background: #dde8dc; border-color: #9db8a3; color: #254a39; }
+.room-subnav[hidden], #analysis-intro[hidden], #analysis-notice[hidden] { display: none !important; }
+.panel.room-enter { animation: room-reveal 260ms ease both; }
+@keyframes room-reveal { from { opacity: 0; transform: translateY(7px) scale(.99); } to { opacity: 1; transform: none; } }
+body[data-view="sleep"] { background: #273f4d; }
+body[data-view="sleep"] #analysis-intro h1, body[data-view="sleep"] #sleep h2 { color: #f9f8ef; }
+body[data-view="sleep"] #analysis-intro .intro, body[data-view="sleep"] #analysis-intro .eyebrow, body[data-view="sleep"] #sleep .section-desc, body[data-view="sleep"] .footer { color: #dbe8e2; }
+body[data-view="sleep"] #sleep .card { color: #17213b; }
+@media (max-width: 860px) {
+  .room-topbar { height: auto; min-height: 76px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; gap: 4px; }
+  .room-topbar .tabs-inner { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  .room-topbar .tabs-inner { width: 100%; }
+  .room-topbar .tab { padding: 8px 10px; font-size: 12px; }
+  .room-label { display: none; }
+  .room-dot { width: 25px; height: 25px; font-size: 16px; }
+  .room-shortcuts button, .room-subnav button { min-height: 44px; font-size: 12px; }
+  .room-scene { border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-image, .room-hotspots, .room-dot { transition: none; }
+  .panel.room-enter { animation: none; }
+}
+
+/* V2 — une scène immersive, sans les marges du dashboard. */
+:root { --nav-height: 76px; }
+body[data-view="room"] .layout { max-width: none; padding: 0; }
+body[data-view="room"] .room-heading {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap;
+}
+body[data-view="room"] .footer { display: none; }
+body[data-view="room"] .room-scene {
+  border-radius: 0;
+  box-shadow: none;
+  aspect-ratio: auto;
+  height: calc(100svh - var(--nav-height));
+  min-height: 390px;
+  background: #b6aa94;
+}
+.room-media {
+  position: absolute;
+  width: var(--media-width, 100%);
+  height: var(--media-height, 100%);
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%);
+  transition: transform 650ms cubic-bezier(.22,.74,.18,1), filter 650ms;
+}
+.room-media .room-image { width: 100%; height: 100%; object-fit: fill; transform: none; }
+.room-scene.zooming .room-media { transform: translate(-50%, -50%) scale(2.2); filter: brightness(.91); }
+.room-scene.zooming .room-image { transform: none; filter: none; }
+.room-hotspots { transition: opacity 270ms ease; }
+.room-shortcuts { display: none; }
+.room-dot { background: #395c4dcb; width: 27px; height: 27px; font-size: 19px; }
+.room-label { opacity: .94; transition: background .2s, transform .2s; }
+.room-hotspot:hover .room-label { background: #fffdf6; transform: translate(-50%, 2px); }
+.layout { max-width: 1540px; }
+body:not([data-view="room"]) { background: #eae8df; }
+body:not([data-view="room"]) .layout { padding: 23px 4.2% 46px; }
+#analysis-intro { margin: 0 0 14px; align-items: center; }
+#analysis-intro h1 { font-size: clamp(22px, 2.8vw, 29px); margin: 0; color: var(--room-ink); }
+#analysis-intro .eyebrow { color: #617468; margin-bottom: 5px; font-size: 10px; }
+#analysis-notice { margin: 12px 0 16px; background: #f8f6ed; border-color: #d7d9ca; color: #5e6f62; font-size: 12px; }
+#analysis-notice .notice-icon { color: var(--room-sage); }
+body:not([data-view="room"]) .panel .section-heading { align-items: center; margin-bottom: 20px; }
+.panel.active { animation: none; }
+.panel.room-enter { animation: room-reveal 360ms cubic-bezier(.2,.7,.25,1) both; }
+@keyframes room-reveal { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+::view-transition-old(root) { animation: room-fade-out 330ms ease both; }
+::view-transition-new(root) { animation: room-fade-in 400ms ease both; }
+@keyframes room-fade-out { to { opacity: 0; } }
+@keyframes room-fade-in { from { opacity: 0; } to { opacity: 1; } }
+body[data-view="room"] .room-topbar { position: sticky; z-index: 20; }
+body[data-view="room"] .room-scene:focus-within { outline: none; }
+
+/* Les visualisations restent en HTML/D3, mais le support devient l’objet. */
+.object-board {
+  background: radial-gradient(ellipse at 30% 12%,#d1a878 0%,#b58a62 74%);
+  border: 13px solid #906645;
+  border-radius: 8px;
+  box-shadow: inset 0 0 25px #62462948, 0 16px 30px #4f392f22;
+  padding: clamp(12px,2.4vw,27px);
+}
+.object-board .section-heading { color: #fffdf4; }
+.object-board .section-desc { color: #fff4e8; }
+.object-board .card {
+  border-radius: 3px; border: 0; background: #fffcf2;
+  box-shadow: 3px 5px 12px #50391f30; position: relative; padding-top: 23px;
+}
+.object-board .card::before {
+  content: ""; height: 9px; width: 9px; border-radius: 50%;
+  position: absolute; top: 7px; left: 50%; background: #a74d36;
+  box-shadow: 1px 2px 3px #55333366;
+}
+.object-board .overview-heading { color: #fffdf4; }
+.object-board .overview-note { color: #fff5ea; }
+
+/* Smartphone grand format : écran vertical, pas une fenêtre générique. */
+.object-phone {
+  max-width: 820px; margin: 0 auto; padding: 11px 11px 8px;
+  background: linear-gradient(110deg,#3b4742,#182723 43%,#34433a);
+  border: 2px solid #69766c; border-radius: 43px;
+  box-shadow: 0 22px 40px #253b3533, inset 0 0 0 2px #1e2827;
+  position: relative;
+}
+.phone-screen {
+  background: #f5f7ef; border-radius: 30px; padding: 36px clamp(17px,3vw,34px) 25px;
+  color: #263d33; min-height: 420px;
+}
+.phone-camera { position: absolute; height: 15px; width: 83px; background: #16221d; border-radius: 20px; top: 20px; left: 50%; transform: translateX(-50%); z-index: 2; }
+.phone-camera::after { content: ""; width: 6px; height: 6px; background: #53746a; border-radius: 50%; position: absolute; right: 12px; top: 4px; }
+.phone-homebar { height: 4px; width: 80px; background: #a7b0a7; border-radius: 5px; margin: 7px auto 0; }
+.phone-screen .content-grid { grid-template-columns: 1fr; gap: 14px; }
+.phone-screen .card { border-radius: 15px; background: #fffef9; box-shadow: 0 3px 10px #38544310; border-color: #e3e8dd; }
+.phone-screen .card-label { background: #e1ebe0; color: #46705b; }
+
+/* Ordinateur : écran, webcam, barre d'application, clavier et trackpad. */
+.object-laptop { max-width: 1260px; margin: 0 auto; padding: 0 18px; }
+.laptop-lid {
+  background: linear-gradient(135deg,#45514b,#25312e 56%,#3e4945);
+  border: 2px solid #77817a; border-radius: 20px 20px 5px 5px;
+  padding: 20px 15px 15px; position: relative; box-shadow: 0 18px 34px #26352e30;
+}
+.laptop-camera { position: absolute; width: 7px; height: 7px; border: 1px solid #77827c; border-radius: 50%; background: #17231e; top: 7px; left: 50%; transform: translateX(-50%); }
+.laptop-screen { background: #f6f7f3; border-radius: 5px; padding: 0 20px 24px; min-height: 320px; overflow: hidden; }
+.laptop-browser { display: flex; align-items: center; gap: 6px; min-height: 36px; margin: 0 -20px 20px; padding: 7px 13px; background: #e3e8e2; color: #4a6053; font-size: 11px; }
+.laptop-browser i { width: 9px; height: 9px; border-radius: 50%; background: #a3b6a7; }
+.laptop-browser i:first-child { background: #ce9c85; }
+.laptop-browser i:nth-child(2) { background: #d4b77d; }
+.laptop-browser span { margin-left: 9px; }
+.laptop-screen .card { background: #fff; border-color: #dfe6dc; box-shadow: 0 4px 10px #1b40300b; border-radius: 9px; }
+.laptop-hinge { height: 8px; background: #78827b; margin: 0 9px; border-radius: 0 0 2px 2px; }
+.laptop-base {
+  position: relative; overflow: hidden; height: 98px;
+  margin: 0 -17px; background: linear-gradient(175deg,#bdc3bd,#909e96);
+  border-radius: 3px 3px 24px 24px; border: 1px solid #7d8b81;
+  box-shadow: 0 17px 30px #26352e30; perspective: 700px;
+  display: flex; align-items: center; flex-direction: column; padding: 11px 10px 7px;
+}
+.laptop-keyboard { width: 70%; height: 44px; border-radius: 5px; background: repeating-linear-gradient(90deg,transparent 0px, transparent 26px,#abb4ad 27px,#abb4ad 29px), repeating-linear-gradient(0deg,#46524c 0px,#46524c 9px,#aeb7af 10px,#aeb7af 12px); transform: rotateX(10deg); box-shadow: inset 0 1px 3px #192c25; }
+.laptop-trackpad { margin-top: 7px; width: 23%; height: 26px; border: 1px solid #8a9b91; border-radius: 4px; background: #aeb8af; }
+
+/* Carnet ouvert : deux pages réelles, un pli central, papier et couverture. */
+.object-journal {
+  background: linear-gradient(115deg,#425d54,#60796e 60%,#374f45);
+  padding: 12px; border-radius: 12px 15px 15px 12px; position: relative;
+  box-shadow: 0 20px 38px #26352e31;
+  max-width: 1250px; margin: 0 auto;
+}
+.journal-spread {
+  position: relative; border-radius: 5px 7px 7px 5px;
+  background: #fefbf0; padding: 24px 22px 30px;
+  box-shadow: 0 4px 0 #e5dfce,0 7px 0 #cfc8b7;
+}
+.journal-spread::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 22px;
+  transform: translateX(-50%); background: linear-gradient(90deg,transparent,#645b4130 48%,#fffdfa70 55%,transparent);
+  pointer-events: none;
+}
+.journal-ribbon { height: 48px; width: 15px; background: #a95f49; position: absolute; bottom: -27px; left: calc(50% + 15px); transform: rotate(-6deg); }
+.journal-spread .section-heading { position: relative; z-index: 1; padding-right: 20px; width: 48%; }
+.journal-spread h2 { font-family: Georgia,serif; font-weight: normal; font-size: 32px; color: #3c5447; }
+.journal-pages { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px; }
+.journal-page { min-width: 0; display: flex; flex-direction: column; gap: 16px; background: repeating-linear-gradient(0deg,transparent 0 25px,#b8b7a217 25px 26px); }
+.journal-page .card { background: #fffdf4e8; border: 1px solid #dad8c7; border-radius: 3px; box-shadow: none; }
+.journal-page .card-label { background: #eee7d8; color: #70654c; }
+.journal-page .content-grid.three { grid-template-columns: 1fr; }
+.journal-page .visual-slot { min-height: 160px; }
+.journal-page .visual-slot.tall { min-height: 220px; }
+
+/* Autres supports : nuit et carte étudiante. */
+.object-night { padding: clamp(15px,3vw,32px); background: linear-gradient(150deg,#2c4758,#456879); border: 6px solid #223c49; border-radius: 16px; }
+.night-clock { background: #1d2b37; border: 2px solid #607c84; color: #d0eadb; border-radius: 10px; padding: 8px 14px; display: inline-flex; gap: 10px; align-items: center; margin: 0 0 18px; }
+.night-clock span { font-size: 25px; font-variant-numeric: tabular-nums; }
+.night-clock small { color: #c1d9d3; font-size: 9px; }
+.night-paper .section-heading { color: #f9f8ef; }
+.object-card { border: 2px solid #9db8a2; border-radius: 24px; background: #fffef5; padding: 23px; box-shadow: 0 12px 28px #2b50321b; }
+.id-card-header { display: flex; justify-content: space-between; gap: 10px; border-bottom: 2px solid #b5caba; padding: 0 0 12px; margin-bottom: 18px; color: #577565; font-size: 12px; font-weight: 700; }
+.object-card .card { border: 1px solid #e0e6dc; box-shadow: none; background: #f9fbf4; }
+.object-phone .visual-slot, .object-laptop .visual-slot, .object-journal .visual-slot { background: #f9faf5; border-color: #d5dcd0; }
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  body[data-view="room"] .room-scene { height: auto; aspect-ratio: 16/9; min-height: 0; }
+  .room-shortcuts { display: flex; margin: 12px; }
+  .room-heading { display: block; }
+  .room-label { display: none; }
+  .object-laptop { padding: 0 8px; }
+  .laptop-lid { padding: 16px 8px 8px; border-radius: 12px 12px 4px 4px; }
+  .laptop-screen { padding: 0 10px 14px; }
+  .laptop-browser { margin: 0 -10px 12px; }
+  .laptop-base { height: 64px; margin: 0 -8px; }
+  .laptop-keyboard { height: 24px; }
+  .laptop-trackpad { height: 14px; margin-top: 5px; }
+  .journal-pages { grid-template-columns: 1fr; gap: 18px; }
+  .journal-spread { padding: 17px 12px; }
+  .journal-spread .section-heading { width: 100%; }
+  .journal-spread::after { display: none; }
+  .object-board { border-width: 7px; padding: 10px; }
+  .object-phone { padding: 7px; border-radius: 28px; }
+  .phone-screen { border-radius: 21px; padding: 32px 13px 15px; }
+  .phone-camera { top: 13px; }
+  #analysis-intro { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-media, .room-hotspots, .room-label { transition: none; }
+  .panel.room-enter { animation: none; }
+  ::view-transition-old(root),::view-transition-new(root) { animation: none; }
+}
+@media (min-width: 1000px) and (min-height: 700px) {
+  .laptop-screen { max-height: min(56svh, 680px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .laptop-browser { position: sticky; top: 0; z-index: 4; }
+  .phone-screen { max-height: min(72svh, 800px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+}
+/* En-tête numérique du PC : masque uniquement visuel, pas de capture des interactions. */
+.laptop-screen:focus-visible, .phone-screen:focus-visible { outline: 2px solid #90ab96; outline-offset: -2px; }
+
+/* V3 — rester dans la chambre, avec une grande surface de visualisation.
+   L'image est à nouveau utilisée en arrière-plan, sans nouvelle ressource.
+   Seul l'arrière-plan est flouté : ni texte, ni graphiques, ni infobulles. */
+body:not([data-view="room"]) {
+  background: #394039;
+}
+body:not([data-view="room"]) .app {
+  position: relative;
+  isolation: isolate;
+}
+body:not([data-view="room"]) .app::before {
+  content: "";
+  position: fixed;
+  inset: -18px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(24, 33, 28, .36), rgba(24, 33, 28, .55)),
+    url("../assets/room/chambre.jpg?v=4") center center / cover no-repeat;
+  filter: blur(9px);
+  transform: scale(1.025);
+  transform-origin: center;
+}
+body[data-view="sleep"] .app::before {
+  background:
+    linear-gradient(rgba(19, 34, 52, .60), rgba(15, 27, 44, .76)),
+    url("../assets/room/chambre.jpg") center center / cover no-repeat;
+}
+body:not([data-view="room"]) .layout {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1800px;
+  padding: clamp(14px, 2vw, 26px) clamp(12px, 2.4vw, 42px) 40px;
+  margin: 0 auto;
+}
+body:not([data-view="room"]) #analysis-intro {
+  margin-bottom: 12px;
+}
+body:not([data-view="room"]) #analysis-intro h1,
+body:not([data-view="room"]) #analysis-intro .eyebrow {
+  color: #fffdf6;
+  text-shadow: 0 1px 5px #17231d99;
+}
+body:not([data-view="room"]) .footer {
+  color: #f1f3ea;
+  border-color: #ffffff42;
+}
+body:not([data-view="room"]) #analysis-notice {
+  margin: 8px 0 14px;
+  padding: 9px 13px;
+  background: #faf8f0;
+  color: #415349;
+  border: 1px solid #d5ddce;
+}
+
+/* Maximiser les supports sans étirer ni réduire artificiellement les SVG. */
+.object-board,
+.object-phone,
+.object-laptop,
+.object-journal,
+.object-night,
+.object-card {
+  width: 100%;
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+}
+body:not([data-view="room"]) .panel .card {
+  min-width: 0;
+}
+body:not([data-view="room"]) .panel .card h3 {
+  font-size: clamp(15px, 1.15vw, 18px);
+}
+body:not([data-view="room"]) .panel .card-sub {
+  color: #53635b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+body:not([data-view="room"]) .panel .visual-slot {
+  min-height: 280px;
+  color: #53635b;
+}
+body:not([data-view="room"]) .panel .visual-slot.tall {
+  min-height: 340px;
+}
+body:not([data-view="room"]) .panel .slot-title {
+  color: #3c5447;
+}
+body:not([data-view="room"]) .panel .slot-note {
+  color: #5a6c62;
+}
+
+/* Les écrans gardent leur silhouette, mais la page défile naturellement.
+   Aucun petit cadre de défilement ne coupe les graphiques ou les infobulles. */
+.laptop-screen,
+.phone-screen {
+  max-height: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+  overscroll-behavior: auto;
+}
+.laptop-browser {
+  position: relative;
+  top: auto;
+}
+.laptop-screen {
+  padding-bottom: 28px;
+}
+.object-phone {
+  max-width: 1520px;
+}
+.object-laptop {
+  max-width: 1680px;
+}
+.object-journal {
+  max-width: 1680px;
+}
+.object-card {
+  max-width: 1680px;
+}
+
+/* En format large, le téléphone s'étend comme un écran d'analyse.
+   Les deux graphiques restent lisibles et les cartes .full occupent toute la largeur. */
+@media (min-width: 1080px) {
+  .phone-screen .content-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .phone-screen .content-grid > .full {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1200px) {
+  body:not([data-view="room"]) .panel .card {
+    padding: 22px;
+  }
+  .journal-page .content-grid.three {
+    grid-template-columns: 1fr;
+  }
+  .object-board { padding: 26px; }
+  .laptop-screen { padding-left: 24px; padding-right: 24px; }
+  .laptop-browser { margin-left: -24px; margin-right: -24px; }
+}
+@media (max-width: 760px) {
+  body:not([data-view="room"]) .layout {
+    padding: 12px 10px 24px;
+  }
+  body:not([data-view="room"]) .app::before { filter: blur(6px); }
+  body:not([data-view="room"]) .panel .visual-slot {
+    min-height: 220px;
+  }
+  body:not([data-view="room"]) .panel .visual-slot.tall {
+    min-height: 265px;
+  }
+  .laptop-screen { padding-bottom: 14px; }
+  .object-card { padding: 14px; }
+}
+
+/* V4 — couverture intégrale de la chambre.
+   Les raccourcis restent disponibles dans les formats extrêmes, même si
+   une partie latérale de l'illustration n'est pas visible après recadrage. */
+body[data-view="room"] #room { position: relative; }
+body[data-view="room"] .room-scene { background: #394039; }
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 6/5),
+       (min-width: 761px) and (min-aspect-ratio: 5/2) {
+  body[data-view="room"] .room-shortcuts {
+    display: flex;
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 6px;
+    background: #334639c9;
+    border-radius: 9px;
+    z-index: 4;
+  }
+  body[data-view="room"] .room-shortcuts button {
+    background: #fffdf6;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}
+/* Sur ordinateur, la chambre s'étend aussi derrière le menu.
+   Le menu reste lisible et utilisable, sans entamer la hauteur de la photo. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
+  body[data-view="room"] .room-topbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    background: rgba(255, 253, 246, .93);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 1px 14px #2b3b3024;
+  }
+  body[data-view="room"] .room-scene {
+    height: 100svh;
+  }
+}

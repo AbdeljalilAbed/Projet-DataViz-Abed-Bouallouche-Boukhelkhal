@@ -1,0 +1,66 @@
+/* Graphiques de « Mon journal » et « Mon profil ». Couleurs et rayons : variables de design.css. */
+.jp-toolbar { display: flex; flex-direction: column; gap: 12px; }
+.jp-fields { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.jp-fields[hidden] { display: none; }
+.jp-field { display: flex; flex-direction: column; gap: 5px; }
+.jp-field span { font-size: 13px; font-weight: 500; color: var(--label-2); }
+.jp-field select {
+  -webkit-appearance: none; appearance: none; min-height: 38px; padding: 0 32px 0 12px; border: 0; border-radius: var(--r-control);
+  color: var(--label); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%23636368' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 11px center;
+}
+.jp-button, .jp-chip { min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; font-size: 14px; font-weight: 550; cursor: pointer; }
+.jp-button { color: var(--accent); background: var(--accent-tint); }
+.jp-button:hover { background: var(--accent-tint-hover); }
+.jp-button:disabled { color: var(--label-2); background: var(--fill); cursor: default; }
+.jp-chip { min-height: 32px; color: #fff; background: var(--accent-fill); }
+.jp-status { margin: 0; font-size: 14px; font-weight: 500; color: var(--label-2); }
+
+/* En-tête du journal : titre à gauche, filtres en haut de la page de droite */
+.journal-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: start; margin-bottom: 24px; }
+.journal-spread .journal-top .section-heading { width: auto; margin: 0 !important; padding: 0; }
+#profiles .jp-toolbar { margin: 0 0 18px; padding: 16px 20px; border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow-card); }
+
+.jp-chart { margin-top: 16px; min-width: 0; min-height: 120px; }
+.jp-multiple { margin-top: 20px; }
+.jp-multiple h4 { margin: 0; font-size: 15px; font-weight: 600; }
+.jp-multiple .jp-chart { margin-top: 4px; }
+.jp-svg { display: block; max-width: 100%; overflow: visible; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.jp-svg g { font-family: inherit; font-size: inherit; }
+.jp-svg text { fill: var(--label-2); }
+.jp-svg .jp-value { fill: var(--label); font-weight: 650; }
+.jp-svg .jp-inside { font-weight: 650; }
+.jp-svg .jp-big { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.jp-svg .jp-small { font-size: 13.5px; }
+.jp-svg .jp-huge { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.jp-svg text.jp-big { fill: var(--label); }
+.jp-svg .jp-halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.jp-svg .domain { stroke: #0000002e; }
+.jp-svg .tick line { stroke: #00000014; }
+.jp-svg .jp-grid .domain { display: none; }
+.jp-svg .jp-base { stroke: #0000002e; }
+.jp-svg .jp-threshold { stroke: var(--label); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.jp-mark { outline: none; transition: opacity .2s; }
+.jp-click { cursor: pointer; }
+.jp-click:hover .jp-hit { fill: var(--fill); }
+.jp-click:hover { filter: brightness(1.05); }
+.jp-mark:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 8px; }
+
+.jp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 14px; color: var(--label); }
+.jp-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.jp-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.jp-insight { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--grouped); font-size: 15px; font-weight: 500; }
+.jp-note { margin: 10px 0 0; font-size: 13px; color: var(--label-2); }
+.jp-slider { display: flex; align-items: center; gap: 14px; margin-top: 16px; font-size: 14px; font-weight: 550; }
+.jp-slider label { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jp-slider input { flex: 1; min-width: 0; height: 28px; accent-color: var(--accent-fill); }
+.jp-tip {
+  position: fixed; z-index: 9999; pointer-events: none; max-width: min(300px, calc(100vw - 16px)); padding: 9px 13px; border-radius: 12px;
+  color: #fff; font-size: 13px; font-weight: 500; line-height: 1.45; background: #1d1d1fe0;
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: inset 0 0 0 .5px #ffffff2e, var(--shadow-float);
+}
+.jp-tip[hidden] { display: none; }
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) { .journal-top { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+@media (pointer: coarse) { .jp-field select, .jp-button, .jp-chip { min-height: 44px; } .jp-slider input { height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .jp-mark { transition: none; } }
