@@ -1,0 +1,27 @@
+#sleep .night-paper { max-width:1320px; margin:0 auto; }
+#sleep .content-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+@media (max-width:900px) { #sleep .content-grid { grid-template-columns:minmax(0,1fr); } }
+#sleep .content-grid > .card { background:#132735; border:1px solid #6f93a84d; border-radius:18px; box-shadow:0 14px 32px #07131c55; }
+#sleep .content-grid > .card h3 { color:#eef4f1; }
+#sleep .visual-slot.sl-chart { display:block; min-height:0; padding:0; margin-top:12px; background:none; border:0; }
+#sleep .sl-chart svg { display:block; width:100%; height:auto; font-size:13px; overflow:visible; }
+#sleep .sl-chart text { fill:#b9d0da; }
+#sleep .sl-chart .domain, #sleep .sl-chart .tick line { stroke:#b9d0da55; }
+#sleep .sl-gridline .domain { display:none; }
+#sleep .sl-gridline .tick line { stroke:#b9d0da1f; }
+#sleep .sl-base { fill:#7fb2d9; }
+#sleep .sl-hot { fill:#ffc266; }
+#sleep .sl-hollow { fill:#132735; stroke:#7fb2d9; stroke-width:3; }
+#sleep .sl-dim { opacity:.2; }
+#sleep .sl-line { fill:none; stroke:#7fb2d9; stroke-width:3; }
+#sleep .sl-rule { stroke:#b9d0da; stroke-width:2; }
+#sleep .sl-median { stroke:#132735; stroke-width:4; }
+#sleep .sl-mark { cursor:pointer; outline:none; transition:filter .15s; }
+#sleep .sl-mark:hover, #sleep .sl-mark:focus-visible { filter:brightness(1.35) drop-shadow(0 0 5px #bfe3ff); }
+#sleep .sl-toolbar { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:center; margin:0 0 20px; color:#f9f8ef; }
+#sleep .sl-toolbar label { display:flex; gap:7px; align-items:center; }
+#sleep .sl-toolbar select, #sleep .sl-toolbar button { font:inherit; padding:8px 12px; border-radius:999px; border:1px solid #b9d0da66; background:#eef4f1; color:#132735; }
+#sleep .sl-toolbar button { background:#ffc266; cursor:pointer; }
+#sleep .sl-toolbar p { flex-basis:100%; margin:0; text-align:center; font-weight:600; }
+.sl-tip { position:fixed; z-index:9999; pointer-events:none; max-width:235px; padding:9px 12px; border-radius:10px; background:#eef4f1; color:#132735; font-size:12px; line-height:1.5; box-shadow:0 6px 18px #0006; }
+.sl-tip[hidden] { display:none; }

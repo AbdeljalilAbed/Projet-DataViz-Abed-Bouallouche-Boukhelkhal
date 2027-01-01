@@ -456,24 +456,28 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="css/overview.css?v=3" />
-      <link rel="stylesheet" href="css/room.css" />
-      <link rel="stylesheet" href="css/academic.css?v=2">
-      <style>
-        /* Cadrage de la chambre : priorité à la partie haute.
+    <link rel="stylesheet" href="css/overview.css?v=3" />
+    <link rel="stylesheet" href="css/room.css" />
+    <link rel="stylesheet" href="css/academic.css?v=2" />
+    <link rel="stylesheet" href="css/sleep.css?v=2" />
+
+    <style>
+      /* Cadrage de la chambre : priorité à la partie haute.
            Le conteneur entier (image + zones cliquables) est déplacé. */
-        body[data-view="room"] #room-scene .room-media {
-          top: 0;
-          transform: translateX(-50%);
-        }
-        body[data-view="room"] #room-scene.zooming .room-media {
-          transform: translateX(-50%) scale(2.2);
-        }
-        /* Même cadrage pour la chambre floutée derrière les analyses. */
-        body:not([data-view="room"]) .app::before {
-          background-position: center top, center top;
-        }
-      </style>
+      body[data-view="room"] #room-scene .room-media {
+        top: 0;
+        transform: translateX(-50%);
+      }
+      body[data-view="room"] #room-scene.zooming .room-media {
+        transform: translateX(-50%) scale(2.2);
+      }
+      /* Même cadrage pour la chambre floutée derrière les analyses. */
+      body:not([data-view="room"]) .app::before {
+        background-position:
+          center top,
+          center top;
+      }
+    </style>
   </head>
   <body data-view="room">
     <div class="app">
@@ -483,7 +487,14 @@
           <div class="brand-mark" aria-hidden="true">S</div>
         </div> -->
         <nav class="tabs-inner" aria-label="Navigation du dashboard">
-          <button class="tab active" type="button" data-target="room" aria-current="page">Ma chambre</button>
+          <button
+            class="tab active"
+            type="button"
+            data-target="room"
+            aria-current="page"
+          >
+            Ma chambre
+          </button>
           <button class="tab" type="button" data-target="overview">
             Vue générale
           </button>
@@ -505,31 +516,96 @@
             <p class="eyebrow" id="object-context">Ma chambre</p>
             <h1 id="object-title">Une journée dans la vie d’un étudiant</h1>
           </div>
-          <button class="room-back" type="button" data-target="room">← Retour à ma chambre</button>
+          <button class="room-back" type="button" data-target="room">
+            ← Retour à ma chambre
+          </button>
         </div>
 
-        
-
         <!-- Compatibilité avec room.js : aucun bandeau affiché. -->
-        <div id="analysis-notice" hidden style="display: none !important;"></div>
+        <div id="analysis-notice" hidden style="display: none !important"></div>
 
         <!-- Accueil : une seule image et six cibles réutilisables. -->
         <section class="panel active" id="room" aria-labelledby="room-heading">
           <div class="room-heading">
-            <h1 id="room-heading">Une journée dans la vie d’un étudiant — Groupe 7</h1>
-            <p>Explore les objets pour découvrir les habitudes numériques des étudiants.</p>
+            <h1 id="room-heading">
+              Une journée dans la vie d’un étudiant — Groupe 7
+            </h1>
+            <p>
+              Explore les objets pour découvrir les habitudes numériques des
+              étudiants.
+            </p>
           </div>
           <div class="room-scene" id="room-scene">
             <div class="room-media" id="room-media">
-            <img class="room-image" src="assets/room/chambre.jpg?v=4" alt="Chambre étudiante avec une affiche Une journée dans la vie d’un étudiant — Groupe 7, un tableau en liège, un lit, un smartphone, un journal, un ordinateur et une carte étudiante" width="1800" height="1014">
-            <div class="room-hotspots">
-              <button type="button" class="room-hotspot" data-target="overview" style="--x:53%;--y:20%;--w:35%;--h:39%" aria-label="Tableau en liège, vue générale"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Vue générale</span></button>
-              <button type="button" class="room-hotspot" data-target="sleep" style="--x:17%;--y:57%;--w:28%;--h:40%" aria-label="Lit, sommeil"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Sommeil</span></button>
-              <button type="button" class="room-hotspot" data-target="usage" style="--x:53%;--y:60%;--w:9%;--h:12%" aria-label="Smartphone, usage des réseaux"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Réseaux</span></button>
-              <button type="button" class="room-hotspot" data-target="academic" style="--x:73%;--y:46%;--w:16%;--h:22%" aria-label="Ordinateur, vie académique"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Études</span></button>
-              <button type="button" class="room-hotspot" data-target="wellbeing" style="--x:66%;--y:64%;--w:12%;--h:11%" aria-label="Journal, bien-être étudiant"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Mon journal</span></button>
-              <button type="button" class="room-hotspot" data-target="profiles" style="--x:82%;--y:68%;--w:12%;--h:10%" aria-label="Carte étudiante, profils"><span class="room-dot" aria-hidden="true">+</span><span class="room-label">Mon profil</span></button>
-            </div>
+              <img
+                class="room-image"
+                src="assets/room/chambre.jpg?v=4"
+                alt="Chambre étudiante avec une affiche Une journée dans la vie d’un étudiant — Groupe 7, un tableau en liège, un lit, un smartphone, un journal, un ordinateur et une carte étudiante"
+                width="1800"
+                height="1014"
+              />
+              <div class="room-hotspots">
+                <button
+                  type="button"
+                  class="room-hotspot"
+                  data-target="overview"
+                  style="--x: 53%; --y: 20%; --w: 35%; --h: 39%"
+                  aria-label="Tableau en liège, vue générale"
+                >
+                  <span class="room-dot" aria-hidden="true">+</span
+                  ><span class="room-label">Vue générale</span>
+                </button>
+                <button
+                  type="button"
+                  class="room-hotspot"
+                  data-target="sleep"
+                  style="--x: 17%; --y: 57%; --w: 28%; --h: 40%"
+                  aria-label="Lit, sommeil"
+                >
+                  <span class="room-dot" aria-hidden="true">+</span
+                  ><span class="room-label">Sommeil</span>
+                </button>
+                <button
+                  type="button"
+                  class="room-hotspot"
+                  data-target="usage"
+                  style="--x: 53%; --y: 60%; --w: 9%; --h: 12%"
+                  aria-label="Smartphone, usage des réseaux"
+                >
+                  <span class="room-dot" aria-hidden="true">+</span
+                  ><span class="room-label">Réseaux</span>
+                </button>
+                <button
+                  type="button"
+                  class="room-hotspot"
+                  data-target="academic"
+                  style="--x: 73%; --y: 46%; --w: 16%; --h: 22%"
+                  aria-label="Ordinateur, vie académique"
+                >
+                  <span class="room-dot" aria-hidden="true">+</span
+                  ><span class="room-label">Études</span>
+                </button>
+                <button
+                  type="button"
+                  class="room-hotspot"
+                  data-target="wellbeing"
+                  style="--x: 66%; --y: 64%; --w: 12%; --h: 11%"
+                  aria-label="Journal, bien-être étudiant"
+                >
+                  <span class="room-dot" aria-hidden="true">+</span
+                  ><span class="room-label">Mon journal</span>
+                </button>
+                <button
+                  type="button"
+                  class="room-hotspot"
+                  data-target="profiles"
+                  style="--x: 82%; --y: 68%; --w: 12%; --h: 10%"
+                  aria-label="Carte étudiante, profils"
+                >
+                  <span class="room-dot" aria-hidden="true">+</span
+                  ><span class="room-label">Mon profil</span>
+                </button>
+              </div>
             </div>
           </div>
           <nav class="room-shortcuts" aria-label="Objets de la chambre">
@@ -538,13 +614,22 @@
             <button type="button" data-target="sleep">Lit</button>
             <button type="button" data-target="wellbeing">Journal</button>
             <button type="button" data-target="academic">Ordinateur</button>
-            <button type="button" data-target="profiles">Carte étudiante</button>
+            <button type="button" data-target="profiles">
+              Carte étudiante
+            </button>
           </nav>
         </section>
 
-        <nav class="room-subnav" id="wellbeing-subnav" aria-label="Thèmes du bien-être" hidden>
+        <nav
+          class="room-subnav"
+          id="wellbeing-subnav"
+          aria-label="Thèmes du bien-être"
+          hidden
+        >
           <button type="button" data-target="sleep">Sommeil</button>
-          <button type="button" data-target="wellbeing">Santé mentale et vie sociale</button>
+          <button type="button" data-target="wellbeing">
+            Santé mentale et vie sociale
+          </button>
           <button type="button" data-target="academic">Vie académique</button>
         </nav>
 
@@ -556,7 +641,9 @@
               <div class="section-heading">
                 <div>
                   <h2>Vue générale</h2>
-                  <p class="section-desc" role="status">Chargement des données et de la carte…</p>
+                  <p class="section-desc" role="status">
+                    Chargement des données et de la carte…
+                  </p>
                 </div>
               </div>
             </div>
@@ -565,314 +652,425 @@
 
         <!-- VUE 2 : USAGE DES RESEAUX -->
         <section class="panel" id="usage">
-<div class="object-phone"><div class="phone-camera" aria-hidden="true"></div><div class="phone-screen" tabindex="0" aria-label="Écran du téléphone">
-          <div class="section-heading">
-            <div>
-              <h2>Usage des réseaux</h2>
-              <p class="section-desc">
-                Comparer les habitudes et les niveaux d’utilisation selon les
-                plateformes.
-              </p>
+          <div class="object-phone">
+            <div class="phone-camera" aria-hidden="true"></div>
+            <div
+              class="phone-screen"
+              tabindex="0"
+              aria-label="Écran du téléphone"
+            >
+              <div class="section-heading">
+                <div>
+                  <h2>Usage des réseaux</h2>
+                  <p class="section-desc">
+                    Comparer les habitudes et les niveaux d’utilisation selon
+                    les plateformes.
+                  </p>
+                </div>
+              </div>
+              <div class="content-grid">
+                <article class="card">
+                  <div class="card-head">
+                    <div>
+                      <h3>Classement par score d’addiction moyen</h3>
+                      <p class="card-sub">
+                        Comparer les scores moyens des différentes plateformes.
+                      </p>
+                    </div>
+                    <span class="card-label">Comparaison</span>
+                  </div>
+                  <div class="visual-slot tall">
+                    <div class="slot-inner">
+                      <div class="slot-icon">↕</div>
+                      <div class="slot-title">
+                        Emplacement de la visualisation
+                      </div>
+                      <div class="slot-note">
+                        À compléter : classement des plateformes, score moyen et
+                        effectif (n).
+                      </div>
+                    </div>
+                  </div>
+                  <div class="placeholder-strip">
+                    Note méthodologique :
+                    <strong
+                      >signaler les plateformes dont l’effectif est
+                      faible</strong
+                    >
+                    et préciser le seuil retenu.
+                  </div>
+                </article>
+                <article class="card">
+                  <div class="card-head">
+                    <div>
+                      <h3>Distribution du temps d’usage par plateforme</h3>
+                      <p class="card-sub">
+                        Comparer la dispersion des durées quotidiennes.
+                      </p>
+                    </div>
+                    <span class="card-label">Durées</span>
+                  </div>
+                  <div class="visual-slot tall">
+                    <div class="slot-inner">
+                      <div class="slot-icon">▤</div>
+                      <div class="slot-title">
+                        Emplacement de la visualisation
+                      </div>
+                      <div class="slot-note">
+                        À compléter : minimum, quartiles, médiane et maximum par
+                        plateforme.
+                      </div>
+                    </div>
+                  </div>
+                </article>
+                <article class="card full">
+                  <div class="card-head">
+                    <div>
+                      <h3>Profil comparé de plusieurs plateformes</h3>
+                      <p class="card-sub">
+                        Mettre en regard plusieurs indicateurs communs aux
+                        plateformes sélectionnées.
+                      </p>
+                    </div>
+                    <span class="card-label">Multi-indicateurs</span>
+                  </div>
+                  <div class="visual-slot">
+                    <div class="slot-inner">
+                      <div class="slot-icon">✳</div>
+                      <div class="slot-title">
+                        Emplacement de la visualisation
+                      </div>
+                      <div class="slot-note">
+                        À compléter : comparaison de trois plateformes au
+                        maximum, avec des indicateurs normalisés.
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
             </div>
+            <div class="phone-homebar" aria-hidden="true"></div>
           </div>
-          <div class="content-grid">
-            <article class="card">
-              <div class="card-head">
-                <div>
-                  <h3>Classement par score d’addiction moyen</h3>
-                  <p class="card-sub">
-                    Comparer les scores moyens des différentes plateformes.
-                  </p>
-                </div>
-                <span class="card-label">Comparaison</span>
-              </div>
-              <div class="visual-slot tall">
-                <div class="slot-inner">
-                  <div class="slot-icon">↕</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : classement des plateformes, score moyen et
-                    effectif (n).
-                  </div>
-                </div>
-              </div>
-              <div class="placeholder-strip">
-                Note méthodologique :
-                <strong
-                  >signaler les plateformes dont l’effectif est faible</strong
-                >
-                et préciser le seuil retenu.
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-head">
-                <div>
-                  <h3>Distribution du temps d’usage par plateforme</h3>
-                  <p class="card-sub">
-                    Comparer la dispersion des durées quotidiennes.
-                  </p>
-                </div>
-                <span class="card-label">Durées</span>
-              </div>
-              <div class="visual-slot tall">
-                <div class="slot-inner">
-                  <div class="slot-icon">▤</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : minimum, quartiles, médiane et maximum par
-                    plateforme.
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article class="card full">
-              <div class="card-head">
-                <div>
-                  <h3>Profil comparé de plusieurs plateformes</h3>
-                  <p class="card-sub">
-                    Mettre en regard plusieurs indicateurs communs aux
-                    plateformes sélectionnées.
-                  </p>
-                </div>
-                <span class="card-label">Multi-indicateurs</span>
-              </div>
-              <div class="visual-slot">
-                <div class="slot-inner">
-                  <div class="slot-icon">✳</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : comparaison de trois plateformes au maximum,
-                    avec des indicateurs normalisés.
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div>
-        
-</div><div class="phone-homebar" aria-hidden="true"></div></div>
-</section>
+        </section>
 
         <!-- VUE 3 : BIEN-ETRE ETUDIANT -->
         <section class="panel" id="wellbeing">
-<div class="object-journal"><div class="journal-ribbon" aria-hidden="true"></div><div class="journal-spread">
-          <div class="section-heading">
-            <div>
-              <h2>Mon journal</h2>
-              <p class="section-desc">
-                Explorer les associations entre l’usage des réseaux, le sommeil
-                et le vécu étudiant.
-              </p>
+          <div class="object-journal">
+            <div class="journal-ribbon" aria-hidden="true"></div>
+            <div class="journal-spread">
+              <div class="section-heading">
+                <div>
+                  <h2>Mon journal</h2>
+                  <p class="section-desc">
+                    Explorer les associations entre l’usage des réseaux, le
+                    sommeil et le vécu étudiant.
+                  </p>
+                </div>
+              </div>
+              <div class="journal-pages">
+                <div class="journal-page journal-left">
+                  <article class="card full">
+                    <div class="card-head">
+                      <div>
+                        <h3>Addiction et santé mentale</h3>
+                        <p class="card-sub">
+                          Explorer la relation entre le score d’addiction et la
+                          santé mentale déclarée.
+                        </p>
+                      </div>
+                      <span class="card-label">Relation</span>
+                    </div>
+                    <div class="visual-slot tall">
+                      <div class="slot-inner">
+                        <div class="slot-icon">⤢</div>
+                        <div class="slot-title">
+                          Emplacement de la visualisation
+                        </div>
+                        <div class="slot-note">
+                          À compléter : nuage de points, légende, axes et
+                          éventuel seuil interactif.
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Ajouter ici les contrôles interactifs si nécessaire -->
+                  </article>
+                </div>
+                <div class="journal-page journal-right">
+                  <article class="card full">
+                    <div class="card-head">
+                      <div>
+                        <h3>Évolution selon la tranche d’usage</h3>
+                        <p class="card-sub">
+                          Comparer les indicateurs de bien-être entre
+                          différentes tranches horaires.
+                        </p>
+                      </div>
+                      <span class="card-label">Par tranche</span>
+                    </div>
+                    <div class="content-grid three">
+                      <div class="visual-slot">
+                        <div class="slot-inner">
+                          <div class="slot-icon">☾</div>
+                          <div class="slot-title">
+                            Conflits liés aux réseaux
+                          </div>
+                          <div class="slot-note">Visualisation à intégrer.</div>
+                        </div>
+                      </div>
+                      <div class="visual-slot">
+                        <div class="slot-inner">
+                          <div class="slot-icon">♡</div>
+                          <div class="slot-title">Santé mentale</div>
+                          <div class="slot-note">Visualisation à intégrer.</div>
+                        </div>
+                      </div>
+                      <div class="visual-slot">
+                        <div class="slot-inner">
+                          <div class="slot-icon">▣</div>
+                          <div class="slot-title">Score d’addiction</div>
+                          <div class="slot-note">Visualisation à intégrer.</div>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                  <article class="card full">
+                    <div class="card-head">
+                      <div>
+                        <h3>Corrélations entre variables</h3>
+                        <p class="card-sub">
+                          Présenter les relations statistiques entre les
+                          variables retenues.
+                        </p>
+                      </div>
+                      <span class="card-label">Corrélations</span>
+                    </div>
+                    <div class="visual-slot">
+                      <div class="slot-inner">
+                        <div class="slot-icon">▦</div>
+                        <div class="slot-title">
+                          Emplacement de la visualisation
+                        </div>
+                        <div class="slot-note">
+                          À compléter : matrice de corrélations et explication
+                          de la lecture des couleurs.
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="journal-pages">
-<div class="journal-page journal-left">
-            <article class="card full">
-              <div class="card-head">
-                <div>
-                  <h3>Addiction et santé mentale</h3>
-                  <p class="card-sub">
-                    Explorer la relation entre le score d’addiction et la santé mentale déclarée.
-                  </p>
-                </div>
-                <span class="card-label">Relation</span>
-              </div>
-              <div class="visual-slot tall">
-                <div class="slot-inner">
-                  <div class="slot-icon">⤢</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : nuage de points, légende, axes et éventuel
-                    seuil interactif.
-                  </div>
-                </div>
-              </div>
-              <!-- Ajouter ici les contrôles interactifs si nécessaire -->
-            </article>
-            </div><div class="journal-page journal-right">
-            <article class="card full">
-              <div class="card-head">
-                <div>
-                  <h3>Évolution selon la tranche d’usage</h3>
-                  <p class="card-sub">
-                    Comparer les indicateurs de bien-être entre différentes
-                    tranches horaires.
-                  </p>
-                </div>
-                <span class="card-label">Par tranche</span>
-              </div>
-              <div class="content-grid three">
-                <div class="visual-slot">
-                  <div class="slot-inner">
-                    <div class="slot-icon">☾</div>
-                    <div class="slot-title">Conflits liés aux réseaux</div>
-                    <div class="slot-note">Visualisation à intégrer.</div>
-                  </div>
-                </div>
-                <div class="visual-slot">
-                  <div class="slot-inner">
-                    <div class="slot-icon">♡</div>
-                    <div class="slot-title">Santé mentale</div>
-                    <div class="slot-note">Visualisation à intégrer.</div>
-                  </div>
-                </div>
-                <div class="visual-slot">
-                  <div class="slot-inner">
-                    <div class="slot-icon">▣</div>
-                    <div class="slot-title">Score d’addiction</div>
-                    <div class="slot-note">Visualisation à intégrer.</div>
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article class="card full">
-              <div class="card-head">
-                <div>
-                  <h3>Corrélations entre variables</h3>
-                  <p class="card-sub">
-                    Présenter les relations statistiques entre les variables
-                    retenues.
-                  </p>
-                </div>
-                <span class="card-label">Corrélations</span>
-              </div>
-              <div class="visual-slot">
-                <div class="slot-inner">
-                  <div class="slot-icon">▦</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : matrice de corrélations et explication de la
-                    lecture des couleurs.
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div></div>
-        
-</div></div>
-</section>
+        </section>
 
         <section class="panel room-night" id="sleep">
-<div class="object-night"><div class="night-clock" aria-hidden="true"><span>22:30</span><small>MODE NUIT</small></div><div class="night-paper">
-          <div class="section-heading"><div><h2>Sommeil</h2><p class="section-desc">Explorer les liens entre sommeil, temps d’usage et addiction.</p></div></div>
-          <div class="content-grid">
-            <article class="card"><h3>Distribution des heures de sommeil</h3><div class="visual-slot" id="sleep-distribution">Histogramme à intégrer</div></article>
-            <article class="card"><h3>Usage des réseaux et sommeil</h3><div class="visual-slot" id="sleep-usage">Nuage de points à intégrer</div></article>
-            <article class="card full"><h3>Sommeil par tranche d’usage</h3><div class="visual-slot" id="sleep-boxplot">Boxplots à intégrer</div></article>
+          <div class="object-night">
+            <!-- <div class="night-clock" aria-hidden="true">
+              <span>22:30</span><small>MODE NUIT</small>
+            </div> -->
+            <div class="night-paper">
+              <!-- <div class="section-heading">
+                <!-- <div>
+                  <h2>Sommeil</h2>
+                  <p class="section-desc">
+                    Explorer les liens entre sommeil, temps d’usage et
+                    addiction.
+                  </p>
+                </div> 
+              </div> -->
+              <div class="content-grid">
+                <article class="card">
+                  <h3>Distribution des heures de sommeil</h3>
+                  <div class="visual-slot" id="sleep-distribution">
+                    Histogramme à intégrer
+                  </div>
+                </article>
+                <article class="card">
+                  <h3>Usage des réseaux et sommeil</h3>
+                  <div class="visual-slot" id="sleep-usage">
+                    Nuage de points à intégrer
+                  </div>
+                </article>
+                <article class="card">
+                  <h3>Sommeil par tranche d’usage</h3>
+                  <div class="visual-slot" id="sleep-boxplot">
+                    Boxplots à intégrer
+                  </div>
+                </article>
+                <article class="card">
+                  <h3>Addiction et sommeil</h3>
+                  <div class="visual-slot" id="sleep-addiction">
+                    Courbe à intégrer
+                  </div>
+                </article>
+              </div>
+            </div>
           </div>
-        
-</div></div>
-</section>
+        </section>
 
         <section class="panel" id="academic">
-<div class="object-laptop"><div class="laptop-lid"><div class="laptop-camera" aria-hidden="true"></div><div class="laptop-screen" tabindex="0" aria-label="Écran de l’ordinateur"><div class="laptop-browser" aria-hidden="true"><i></i><i></i><i></i><span>Mon espace d’études</span></div>
-          <div class="section-heading"><div><h2>Vie académique</h2><p class="section-desc">Études, présence en cours et habitudes numériques.</p></div></div>
-          <div class="content-grid">
-            <article class="card"><h3>Temps consacré aux études et aux réseaux</h3><div class="visual-slot" id="academic-time">Graphique comparatif à intégrer</div></article>
-            <article class="card"><h3>Impact académique déclaré</h3><div class="visual-slot" id="academic-impact">Barres empilées à intégrer</div></article>
-            <article class="card"><h3>Présence en cours selon l’usage</h3><div class="visual-slot" id="academic-attendance">Boxplots à intégrer</div></article>
-            <article class="card"><h3>Productivité, études et réseaux</h3><div class="visual-slot" id="academic-productivity">Heatmap à intégrer</div></article>
+          <div class="object-laptop">
+            <div class="laptop-lid">
+              <div class="laptop-camera" aria-hidden="true"></div>
+              <div
+                class="laptop-screen"
+                tabindex="0"
+                aria-label="Écran de l’ordinateur"
+              >
+                <div class="laptop-browser" aria-hidden="true">
+                  <i></i><i></i><i></i><span>Mon espace d’études</span>
+                </div>
+                <div class="section-heading">
+                  <div>
+                    <h2>Vie académique</h2>
+                    <p class="section-desc">
+                      Études, présence en cours et habitudes numériques.
+                    </p>
+                  </div>
+                </div>
+                <div class="content-grid">
+                  <article class="card">
+                    <h3>Temps consacré aux études et aux réseaux</h3>
+                    <div class="visual-slot" id="academic-time">
+                      Graphique comparatif à intégrer
+                    </div>
+                  </article>
+                  <article class="card">
+                    <h3>Impact académique déclaré</h3>
+                    <div class="visual-slot" id="academic-impact">
+                      Barres empilées à intégrer
+                    </div>
+                  </article>
+                  <article class="card">
+                    <h3>Présence en cours selon l’usage</h3>
+                    <div class="visual-slot" id="academic-attendance">
+                      Boxplots à intégrer
+                    </div>
+                  </article>
+                  <article class="card">
+                    <h3>Productivité, études et réseaux</h3>
+                    <div class="visual-slot" id="academic-productivity">
+                      Heatmap à intégrer
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+            <div class="laptop-hinge" aria-hidden="true"></div>
+            <div class="laptop-base" aria-hidden="true">
+              <div class="laptop-keyboard"></div>
+              <div class="laptop-trackpad"></div>
+            </div>
           </div>
-        
-</div></div><div class="laptop-hinge" aria-hidden="true"></div><div class="laptop-base" aria-hidden="true"><div class="laptop-keyboard"></div><div class="laptop-trackpad"></div></div></div>
-</section>
+        </section>
 
         <!-- VUE 4 : PROFILS ETUDIANTS -->
         <section class="panel" id="profiles">
-<div class="object-card"><div class="id-card-header"><span>Carte étudiante</span><span>Groupe 7</span></div>
-          <div class="section-heading">
-            <div>
-              <h2>Profils étudiants</h2>
-              <p class="section-desc">
-                Étudier les différences entre groupes selon les caractéristiques
-                disponibles dans les données.
-              </p>
+          <div class="object-card">
+            <div class="id-card-header">
+              <span>Carte étudiante</span><span>Groupe 7</span>
+            </div>
+            <div class="section-heading">
+              <div>
+                <h2>Profils étudiants</h2>
+                <p class="section-desc">
+                  Étudier les différences entre groupes selon les
+                  caractéristiques disponibles dans les données.
+                </p>
+              </div>
+            </div>
+            <div class="content-grid">
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h3>Score d’addiction par genre et niveau d’études</h3>
+                    <p class="card-sub">
+                      Comparer les groupes lorsque les effectifs le permettent.
+                    </p>
+                  </div>
+                  <span class="card-label">Profils</span>
+                </div>
+                <div class="visual-slot tall">
+                  <div class="slot-inner">
+                    <div class="slot-icon">▦</div>
+                    <div class="slot-title">
+                      Emplacement de la visualisation
+                    </div>
+                    <div class="slot-note">
+                      À compléter : heatmap ou représentation adaptée aux
+                      variables disponibles.
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h3>Répartition géographique</h3>
+                    <p class="card-sub">
+                      Explorer les différences entre les grandes régions
+                      représentées.
+                    </p>
+                  </div>
+                  <span class="card-label">Géographie</span>
+                </div>
+                <div class="visual-slot tall">
+                  <div class="slot-inner">
+                    <div class="slot-icon">◎</div>
+                    <div class="slot-title">
+                      Emplacement de la visualisation
+                    </div>
+                    <div class="slot-note">
+                      À compléter : carte ou représentation géographique selon
+                      la qualité des données.
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h3>Conflits selon le statut relationnel</h3>
+                    <p class="card-sub">
+                      Comparer les scores déclarés entre les catégories
+                      disponibles.
+                    </p>
+                  </div>
+                  <span class="card-label">Comparaison</span>
+                </div>
+                <div class="visual-slot">
+                  <div class="slot-inner">
+                    <div class="slot-icon">⇄</div>
+                    <div class="slot-title">
+                      Emplacement de la visualisation
+                    </div>
+                    <div class="slot-note">À compléter par l’équipe.</div>
+                  </div>
+                </div>
+              </article>
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h3>Score d’addiction selon le statut relationnel</h3>
+                    <p class="card-sub">
+                      Comparer les scores moyens et les effectifs par catégorie.
+                    </p>
+                  </div>
+                  <span class="card-label">Comparaison</span>
+                </div>
+                <div class="visual-slot">
+                  <div class="slot-inner">
+                    <div class="slot-icon">⌁</div>
+                    <div class="slot-title">
+                      Emplacement de la visualisation
+                    </div>
+                    <div class="slot-note">À compléter par l’équipe.</div>
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
-          <div class="content-grid">
-            <article class="card">
-              <div class="card-head">
-                <div>
-                  <h3>Score d’addiction par genre et niveau d’études</h3>
-                  <p class="card-sub">
-                    Comparer les groupes lorsque les effectifs le permettent.
-                  </p>
-                </div>
-                <span class="card-label">Profils</span>
-              </div>
-              <div class="visual-slot tall">
-                <div class="slot-inner">
-                  <div class="slot-icon">▦</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : heatmap ou représentation adaptée aux
-                    variables disponibles.
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-head">
-                <div>
-                  <h3>Répartition géographique</h3>
-                  <p class="card-sub">
-                    Explorer les différences entre les grandes régions
-                    représentées.
-                  </p>
-                </div>
-                <span class="card-label">Géographie</span>
-              </div>
-              <div class="visual-slot tall">
-                <div class="slot-inner">
-                  <div class="slot-icon">◎</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">
-                    À compléter : carte ou représentation géographique selon la
-                    qualité des données.
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-head">
-                <div>
-                  <h3>Conflits selon le statut relationnel</h3>
-                  <p class="card-sub">
-                    Comparer les scores déclarés entre les catégories
-                    disponibles.
-                  </p>
-                </div>
-                <span class="card-label">Comparaison</span>
-              </div>
-              <div class="visual-slot">
-                <div class="slot-inner">
-                  <div class="slot-icon">⇄</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">À compléter par l’équipe.</div>
-                </div>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-head">
-                <div>
-                  <h3>Score d’addiction selon le statut relationnel</h3>
-                  <p class="card-sub">
-                    Comparer les scores moyens et les effectifs par catégorie.
-                  </p>
-                </div>
-                <span class="card-label">Comparaison</span>
-              </div>
-              <div class="visual-slot">
-                <div class="slot-inner">
-                  <div class="slot-icon">⌁</div>
-                  <div class="slot-title">Emplacement de la visualisation</div>
-                  <div class="slot-note">À compléter par l’équipe.</div>
-                </div>
-              </div>
-            </article>
-          </div>
-        
-</div>
-</section>
+        </section>
 
         <footer class="footer">
           <span>Projet de datavisualisation · Groupe 07</span>
