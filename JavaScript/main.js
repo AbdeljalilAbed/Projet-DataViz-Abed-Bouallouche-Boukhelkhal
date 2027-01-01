@@ -2,6 +2,8 @@ import { loadData } from "./data.js?v=5";
 import { renderOverview } from "./overview.js?v=7";
 import { renderAcademic } from "./academic.js?v=4";
 import { renderSleep } from "./sleep.js?v=2";
+import { renderJournal } from "./journal.js?v=1";
+import { renderProfiles } from "./profiles.js?v=1";
 
 async function init() {
   try {
@@ -15,6 +17,8 @@ async function init() {
       ["overview", renderOverview],
       ["academic", renderAcademic],
       ["sleep", renderSleep],
+      ["wellbeing", renderJournal],
+      ["profiles", renderProfiles],
     ]) {
       try {
         render(data);
@@ -25,6 +29,8 @@ async function init() {
             overview: "#overview .board-paper",
             academic: "#academic .laptop-screen",
             sleep: "#sleep .content-grid",
+            wellbeing: "#journal-filters",
+            profiles: "#profiles-filters",
           }[id],
         );
         if (root) root.textContent = "Erreur de chargement : " + error.message;
