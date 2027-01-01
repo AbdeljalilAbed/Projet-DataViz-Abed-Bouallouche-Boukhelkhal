@@ -8,8 +8,6 @@
       content="Dashboard étudiant : réseaux sociaux et bien-être"
     />
     <title>Réseaux sociaux & bien-être étudiant</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <style>
       :root {
         --ink: #17213b;
@@ -460,7 +458,6 @@
     <link rel="stylesheet" href="css/room.css" />
     <link rel="stylesheet" href="css/academic.css?v=2" />
     <link rel="stylesheet" href="css/sleep.css?v=2" />
-
     <style>
       /* Cadrage de la chambre : priorité à la partie haute.
            Le conteneur entier (image + zones cliquables) est déplacé. */
@@ -478,6 +475,8 @@
           center top;
       }
     </style>
+    <!-- Couche de finition : doit rester la dernière feuille de style. -->
+    <link rel="stylesheet" href="css/design.css?v=3" />
   </head>
   <body data-view="room">
     <div class="app">
@@ -512,13 +511,33 @@
 
       <main class="layout">
         <div class="welcome" id="analysis-intro">
-          <div>
-            <p class="eyebrow" id="object-context">Ma chambre</p>
+          <button
+            class="room-back"
+            type="button"
+            data-target="room"
+            aria-label="Retour à ma chambre"
+          >
+            <svg viewBox="0 0 11 18" aria-hidden="true">
+              <path d="M9 2 2 9l7 7" /></svg
+            >Ma chambre
+          </button>
+          <nav
+            class="room-subnav"
+            id="wellbeing-subnav"
+            aria-label="Thèmes du bien-être"
+            hidden
+          >
+            <button type="button" data-target="sleep">Sommeil</button>
+            <button type="button" data-target="wellbeing">
+              Santé mentale et vie sociale
+            </button>
+            <button type="button" data-target="academic">Vie académique</button>
+          </nav>
+          <!-- Le grand titre visible est porté par l'objet ; celui-ci reste pour les lecteurs d'écran. -->
+          <div class="visually-hidden">
+            <p id="object-context">Ma chambre</p>
             <h1 id="object-title">Une journée dans la vie d’un étudiant</h1>
           </div>
-          <button class="room-back" type="button" data-target="room">
-            ← Retour à ma chambre
-          </button>
         </div>
 
         <!-- Compatibilité avec room.js : aucun bandeau affiché. -->
@@ -527,7 +546,7 @@
         <!-- Accueil : une seule image et six cibles réutilisables. -->
         <section class="panel active" id="room" aria-labelledby="room-heading">
           <div class="room-heading">
-            <h1 id="room-heading">
+            <h1 id="room-heading" class="visually-hidden">
               Une journée dans la vie d’un étudiant — Groupe 7
             </h1>
             <p>
@@ -552,8 +571,10 @@
                   style="--x: 53%; --y: 20%; --w: 35%; --h: 39%"
                   aria-label="Tableau en liège, vue générale"
                 >
-                  <span class="room-dot" aria-hidden="true">+</span
-                  ><span class="room-label">Vue générale</span>
+                  <span class="room-pill"
+                    ><span class="room-dot" aria-hidden="true"></span
+                    ><span class="room-label">Vue générale</span></span
+                  >
                 </button>
                 <button
                   type="button"
@@ -562,8 +583,10 @@
                   style="--x: 17%; --y: 57%; --w: 28%; --h: 40%"
                   aria-label="Lit, sommeil"
                 >
-                  <span class="room-dot" aria-hidden="true">+</span
-                  ><span class="room-label">Sommeil</span>
+                  <span class="room-pill"
+                    ><span class="room-dot" aria-hidden="true"></span
+                    ><span class="room-label">Sommeil</span></span
+                  >
                 </button>
                 <button
                   type="button"
@@ -572,8 +595,10 @@
                   style="--x: 53%; --y: 60%; --w: 9%; --h: 12%"
                   aria-label="Smartphone, usage des réseaux"
                 >
-                  <span class="room-dot" aria-hidden="true">+</span
-                  ><span class="room-label">Réseaux</span>
+                  <span class="room-pill"
+                    ><span class="room-dot" aria-hidden="true"></span
+                    ><span class="room-label">Réseaux</span></span
+                  >
                 </button>
                 <button
                   type="button"
@@ -582,8 +607,10 @@
                   style="--x: 73%; --y: 46%; --w: 16%; --h: 22%"
                   aria-label="Ordinateur, vie académique"
                 >
-                  <span class="room-dot" aria-hidden="true">+</span
-                  ><span class="room-label">Études</span>
+                  <span class="room-pill"
+                    ><span class="room-dot" aria-hidden="true"></span
+                    ><span class="room-label">Études</span></span
+                  >
                 </button>
                 <button
                   type="button"
@@ -592,8 +619,10 @@
                   style="--x: 66%; --y: 64%; --w: 12%; --h: 11%"
                   aria-label="Journal, bien-être étudiant"
                 >
-                  <span class="room-dot" aria-hidden="true">+</span
-                  ><span class="room-label">Mon journal</span>
+                  <span class="room-pill"
+                    ><span class="room-dot" aria-hidden="true"></span
+                    ><span class="room-label">Mon journal</span></span
+                  >
                 </button>
                 <button
                   type="button"
@@ -602,36 +631,35 @@
                   style="--x: 82%; --y: 68%; --w: 12%; --h: 10%"
                   aria-label="Carte étudiante, profils"
                 >
-                  <span class="room-dot" aria-hidden="true">+</span
-                  ><span class="room-label">Mon profil</span>
+                  <span class="room-pill"
+                    ><span class="room-dot" aria-hidden="true"></span
+                    ><span class="room-label">Mon profil</span></span
+                  >
                 </button>
               </div>
             </div>
           </div>
           <nav class="room-shortcuts" aria-label="Objets de la chambre">
-            <button type="button" data-target="overview">Tableau</button>
-            <button type="button" data-target="usage">Téléphone</button>
-            <button type="button" data-target="sleep">Lit</button>
-            <button type="button" data-target="wellbeing">Journal</button>
-            <button type="button" data-target="academic">Ordinateur</button>
+            <button type="button" data-target="overview">
+              Tableau <small>Vue générale</small>
+            </button>
+            <button type="button" data-target="usage">
+              Téléphone <small>Réseaux</small>
+            </button>
+            <button type="button" data-target="sleep">
+              Lit <small>Sommeil</small>
+            </button>
+            <button type="button" data-target="wellbeing">
+              Journal <small>Bien-être</small>
+            </button>
+            <button type="button" data-target="academic">
+              Ordinateur <small>Études</small>
+            </button>
             <button type="button" data-target="profiles">
-              Carte étudiante
+              Carte étudiante <small>Profils</small>
             </button>
           </nav>
         </section>
-
-        <nav
-          class="room-subnav"
-          id="wellbeing-subnav"
-          aria-label="Thèmes du bien-être"
-          hidden
-        >
-          <button type="button" data-target="sleep">Sommeil</button>
-          <button type="button" data-target="wellbeing">
-            Santé mentale et vie sociale
-          </button>
-          <button type="button" data-target="academic">Vie académique</button>
-        </nav>
 
         <!-- VUE 1 : VUE GENERALE -->
         <section class="panel" id="overview">
@@ -794,6 +822,30 @@
                     </div>
                     <!-- Ajouter ici les contrôles interactifs si nécessaire -->
                   </article>
+                  <article class="card full">
+                    <div class="card-head">
+                      <div>
+                        <h3>Corrélations entre variables</h3>
+                        <p class="card-sub">
+                          Présenter les relations statistiques entre les
+                          variables retenues.
+                        </p>
+                      </div>
+                      <span class="card-label">Corrélations</span>
+                    </div>
+                    <div class="visual-slot">
+                      <div class="slot-inner">
+                        <div class="slot-icon">▦</div>
+                        <div class="slot-title">
+                          Emplacement de la visualisation
+                        </div>
+                        <div class="slot-note">
+                          À compléter : matrice de corrélations et explication
+                          de la lecture des couleurs.
+                        </div>
+                      </div>
+                    </div>
+                  </article>
                 </div>
                 <div class="journal-page journal-right">
                   <article class="card full">
@@ -833,30 +885,6 @@
                       </div>
                     </div>
                   </article>
-                  <article class="card full">
-                    <div class="card-head">
-                      <div>
-                        <h3>Corrélations entre variables</h3>
-                        <p class="card-sub">
-                          Présenter les relations statistiques entre les
-                          variables retenues.
-                        </p>
-                      </div>
-                      <span class="card-label">Corrélations</span>
-                    </div>
-                    <div class="visual-slot">
-                      <div class="slot-inner">
-                        <div class="slot-icon">▦</div>
-                        <div class="slot-title">
-                          Emplacement de la visualisation
-                        </div>
-                        <div class="slot-note">
-                          À compléter : matrice de corrélations et explication
-                          de la lecture des couleurs.
-                        </div>
-                      </div>
-                    </div>
-                  </article>
                 </div>
               </div>
             </div>
@@ -869,15 +897,15 @@
               <span>22:30</span><small>MODE NUIT</small>
             </div> -->
             <div class="night-paper">
-              <!-- <div class="section-heading">
-                <!-- <div>
+              <div class="section-heading">
+                <div>
                   <h2>Sommeil</h2>
                   <p class="section-desc">
                     Explorer les liens entre sommeil, temps d’usage et
                     addiction.
                   </p>
-                </div> 
-              </div> -->
+                </div>
+              </div>
               <div class="content-grid">
                 <article class="card">
                   <h3>Distribution des heures de sommeil</h3>
@@ -1078,8 +1106,8 @@
       </main>
     </div>
 
-    <script src="JavaScript/room.js" defer></script>
+    <script src="JavaScript/room.js?v=2" defer></script>
     <script src="JavaScript/vendor/d3.v7.min.js"></script>
-    <script type="module" src="JavaScript/main.js?v=6"></script>
+    <script type="module" src="JavaScript/main.js?v=9"></script>
   </body>
 </html>

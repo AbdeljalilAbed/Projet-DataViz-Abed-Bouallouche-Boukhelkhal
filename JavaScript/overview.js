@@ -4,14 +4,16 @@
  * D3 v7 (déjà chargé dans index.html). Aucun chiffre statistique codé en dur.
  */
 const SOURCES = [
-    { key: "students", name: "SSMAddiction", title: "Réseaux sociaux et addiction", color: "#426e5b",
+    { key: "students", name: "SSMAddiction", title: "Réseaux sociaux et addiction", color: "#5856d6",
       columns: ["Student_ID","Age","Gender","Academic_Level","Country","Avg_Daily_Usage_Hours","Most_Used_Platform","Affects_Academic_Performance","Sleep_Hours_Per_Night","Mental_Health_Score","Relationship_Status","Conflicts_Over_Social_Media","Addicted_Score"] },
-    { key: "productivity", name: "Productivity", title: "Habitudes et productivité", color: "#526f83",
+    { key: "productivity", name: "Productivity", title: "Habitudes et productivité", color: "#e8710a",
       columns: ["student_id","age","gender","study_hours_per_day","sleep_hours","phone_usage_hours","social_media_hours","youtube_hours","gaming_hours","breaks_per_day","coffee_intake_mg","exercise_minutes","assignments_completed","attendance_percentage","stress_level","focus_score","final_grade","productivity_score"] }
 ];
-const GENDER = { Female: {label:"Femmes",color:"#527b68"}, Male:{label:"Hommes",color:"#526f83"}, Other:{label:"Autre",color:"#a06b41"} };
+// Une couleur = un sens : indigo → SSMAddiction, orange → Productivity, bleu → interactif (voir css/design.css).
+const GENDER = { Female: {label:"Femmes",color:"#008ea0"}, Male:{label:"Hommes",color:"#d6336c"}, Other:{label:"Autre",color:"#b08a00"} };
 const LEVEL = {"High School":"Secondaire (High School)","Undergraduate":"Undergraduate","Graduate":"Graduate"};
-const REL = {Single:{label:"Célibataire",color:"#527b68"},"In Relationship":{label:"En couple",color:"#526f83"},Complicated:{label:"Compliqué",color:"#a06b41"}};
+// Données SSMAddiction : trois nuances de l'indigo de la source.
+const REL = {Single:{label:"Célibataire",color:"#3634a3"},"In Relationship":{label:"En couple",color:"#7d7ae8"},Complicated:{label:"Compliqué",color:"#a9a7f0"}};
 const EMPTY = "Aucun étudiant dans cette sélection.";
 const fmt = new Intl.NumberFormat("fr-FR");
 const pctFmt = new Intl.NumberFormat("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -277,7 +279,7 @@ export function renderOverview(data){
                 const info=name+" · "+label+" : "+fmt.format(n)+" / "+fmt.format(rows.length)+" ("+fmtPct(v)+")";
                 if(n){
                     const b=el("button",{class:"ov-segment",type:"button"});
-                    b.style.width=v+"%";b.style.background=it.color;
+                    b.style.width=v+"%";b.style.background=it.color;b.style.color=d3.lab(it.color).l>60?"#1d1d1f":"#fff";
                     if(v>=11)b.textContent=fmtPct(v);
                     if(state[field] && state[field]!==it.key)b.classList.add("ov-dim");
                     wire(b,info,()=>toggle(field,it.key),node.id+"-"+name+"-"+it.key,state[field]===it.key);
@@ -293,7 +295,7 @@ export function renderOverview(data){
     function renderGender(){
         const node=find("ov-gender"),series=SOURCES.filter(s=>sourceRows[s.key].length).map(s=>({name:s.name,rows:getRows(s.key,"gender"),key:genderKey}));
         if(!series.length){chartEmpty(node,"Aucune source disponible.");return;}
-        stacked(node,series,genders,genders.map(k=>({key:k,label:labelGender(k),color:GENDER[k]?.color||"#817a70"})),"gender",labelGender);
+        stacked(node,series,genders,genders.map(k=>({key:k,label:labelGender(k),color:GENDER[k]?.color||"#8e8e93"})),"gender",labelGender);
     }
     function renderAge(){
         const node=find("ov-age");
@@ -319,7 +321,7 @@ export function renderOverview(data){
         svg.append("text").attr("class","ov-axis-title").attr("x",(W+m.left-m.right)/2).attr("y",H-11).attr("text-anchor","middle").text("Âge (années)");
         svg.selectAll("rect.ov-age-mark").data(values.filter(d=>d.n>0)).join("rect")
           .attr("class","ov-age-mark").attr("x",d=>x(d.a)+sub(d.s.key)).attr("y",d=>y(d.v))
-          .attr("width",sub.bandwidth()).attr("height",d=>y(0)-y(d.v)).attr("rx",2).attr("fill",d=>d.s.color)
+          .attr("width",sub.bandwidth()).attr("height",d=>y(0)-y(d.v)).attr("rx",4).attr("fill",d=>d.s.color)
           .attr("opacity",d=>d.a>=state.minAge&&d.a<=state.maxAge?1:.22)
           .each(function(d){
             const info=d.s.name+" · "+d.a+" ans : "+fmt.format(d.n)+" / "+fmt.format(d.total)+" ("+fmtPct(d.v)+")";
@@ -347,7 +349,7 @@ export function renderOverview(data){
         const node=find("ov-relationship");
         if(!sourceRows.students.length){chartEmpty(node,"SSMAddiction indisponible.");return;}
         stacked(node,[{name:"SSMAddiction",rows:getRows("students","relationship"),key:r=>r.Relationship_Status}],relations,
-            relations.map(k=>({key:k,label:labelRel(k),color:REL[k]?.color||"#817a70"})),"relationship",labelRel);
+            relations.map(k=>({key:k,label:labelRel(k),color:REL[k]?.color||"#8e8e93"})),"relationship",labelRel);
     }
     function renderCountry(){
         const node=find("ov-country");
@@ -376,14 +378,14 @@ export function renderOverview(data){
         const projection=d3.geoNaturalEarth1().fitExtent([[6,7],[W-6,H-7]],fc);
         const path=d3.geoPath(projection);
         const max=d3.max([...counts.values()])||1;
-        const color=d3.scaleSequential().domain([1,Math.max(2,max)]).interpolator(d3.interpolateRgb("#d7eadb","#315f4c"));
+        const color=d3.scaleSequential().domain([1,Math.max(2,max)]).interpolator(d3.interpolateRgb("#dddcfa","#3634a3"));
         const svg=d3.select(map).append("svg").attr("class","ov-svg ov-map-svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","group").attr("aria-label","Carte des pays déclarés, en effectifs");
         const group=svg.append("g");
         const mapped=new Set();
         for(const f of features)if(counts.has(countryKey(f.properties.name)))mapped.add(countryKey(f.properties.name));
         group.selectAll("path").data(features).join("path").attr("d",path)
-          .attr("fill",f=>{const n=counts.get(countryKey(f.properties.name))||0;return n?color(n):"#dddcd4";})
-          .attr("stroke",f=>state.country===countryKey(f.properties.name)?"#ad683a":"#fffdf7")
+          .attr("fill",f=>{const n=counts.get(countryKey(f.properties.name))||0;return n?color(n):"#e5e5ea";})
+          .attr("stroke",f=>state.country===countryKey(f.properties.name)?"#0071e3":"#ffffff")
           .attr("stroke-width",f=>state.country===countryKey(f.properties.name)?2:0.6)
           .attr("opacity",f=>state.country&&state.country!==countryKey(f.properties.name) ? .55 : 1)
           .each(function(f){
@@ -397,10 +399,10 @@ export function renderOverview(data){
         mapControls.append(makeButton("+",()=>svg.call(zoom.scaleBy,1.4),{"aria-label":"Agrandir la carte"}),makeButton("−",()=>svg.call(zoom.scaleBy,1/1.4),{"aria-label":"Réduire la carte"}),makeButton("Réinitialiser la carte",()=>svg.call(zoom.transform,d3.zoomIdentity)));
         map.append(mapControls);
         const key=el("div",{class:"ov-map-key"});
-        const no=el("i");no.style.background="#dddcd4";key.append(no,el("span",{},"0 étudiant"));
+        const no=el("i");no.style.background="#e5e5ea";key.append(no,el("span",{},"0 étudiant"));
         if(max>1)key.append(el("span",{},"1"));
-        const ramp=el("span",{class:"ov-map-ramp"});ramp.style.background="linear-gradient(90deg, #d7eadb,#315f4c)";if(max>1)key.append(ramp,el("span",{},fmt.format(max)+" étudiants"));
-        else {const swatch=el("i");swatch.style.background="#d7eadb";key.append(swatch,el("span",{},"1 étudiant"));}
+        const ramp=el("span",{class:"ov-map-ramp"});ramp.style.background="linear-gradient(90deg, #dddcfa,#3634a3)";if(max>1)key.append(ramp,el("span",{},fmt.format(max)+" étudiants"));
+        else {const swatch=el("i");swatch.style.background="#dddcfa";key.append(swatch,el("span",{},"1 étudiant"));}
         map.append(key);
         const unmatched=sorted.filter(([k])=>!mapped.has(k));
         if(unmatched.length){

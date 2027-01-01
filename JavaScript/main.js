@@ -1,6 +1,6 @@
 import { loadData } from "./data.js?v=5";
-import { renderOverview } from "./overview.js?v=5";
-import { renderAcademic } from "./academic.js?v=2";
+import { renderOverview } from "./overview.js?v=7";
+import { renderAcademic } from "./academic.js?v=4";
 import { renderSleep } from "./sleep.js?v=2";
 
 async function init() {

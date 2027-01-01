@@ -51,6 +51,12 @@
   resizeObserver.observe(scene);
   image.addEventListener("load", sizeRoom);
 
+  // Sur petit écran, garder l'onglet actif visible dans sa barre défilante.
+  function centerInBar(button) {
+    const bar = button.parentElement, b = button.getBoundingClientRect(), r = bar.getBoundingClientRect();
+    bar.scrollLeft += b.left + b.width / 2 - r.left - r.width / 2;
+  }
+
   function normalize(id) {
     return panels.has(id) ? id : "room";
   }
@@ -91,13 +97,17 @@
       const active = button.dataset.target === id ||
         (button.dataset.target === "wellbeing" && wellbeingViews.has(id));
       button.classList.toggle("active", active);
-      if (active) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
+      if (active) {
+        button.setAttribute("aria-current", "page");
+        centerInBar(button);
+      } else button.removeAttribute("aria-current");
     });
 
     subnav.querySelectorAll("button[data-target]").forEach(button => {
-      if (button.dataset.target === id) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
+      if (button.dataset.target === id) {
+        button.setAttribute("aria-current", "page");
+        centerInBar(button);
+      } else button.removeAttribute("aria-current");
     });
 
     if (push && location.hash !== "#" + id) {
