@@ -25,13 +25,15 @@
 .jp-multiple { margin-top: 20px; }
 .jp-multiple h4 { margin: 0; font-size: 15px; font-weight: 600; }
 .jp-multiple .jp-chart { margin-top: 4px; }
-.jp-svg { display: block; max-width: 100%; overflow: visible; font-size: 13px; font-variant-numeric: tabular-nums; }
+.jp-svg { display: block; max-width: 100%; overflow: visible; font-size: 14.5px; font-variant-numeric: tabular-nums; }
 .jp-svg g { font-family: inherit; font-size: inherit; }
 .jp-svg text { fill: var(--label-2); }
 .jp-svg .jp-value { fill: var(--label); font-weight: 650; }
 .jp-svg .jp-inside { font-weight: 650; }
 .jp-svg .jp-big { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
-.jp-svg .jp-small { font-size: 12px; }
+.jp-svg .jp-small { font-size: 13.5px; }
+.jp-svg .jp-huge { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.jp-svg text.jp-big { fill: var(--label); }
 .jp-svg .jp-halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .jp-svg .domain { stroke: #0000002e; }
 .jp-svg .tick line { stroke: #00000014; }
@@ -44,10 +46,10 @@
 .jp-click:hover { filter: brightness(1.05); }
 .jp-mark:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 8px; }
 
-.jp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 13px; color: var(--label); }
+.jp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 14px; color: var(--label); }
 .jp-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .jp-legend i { width: 10px; height: 10px; border-radius: 50%; }
-.jp-insight { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--grouped); font-size: 14px; font-weight: 500; }
+.jp-insight { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--grouped); font-size: 15px; font-weight: 500; }
 .jp-note { margin: 10px 0 0; font-size: 13px; color: var(--label-2); }
 .jp-slider { display: flex; align-items: center; gap: 14px; margin-top: 16px; font-size: 14px; font-weight: 550; }
 .jp-slider label { white-space: nowrap; font-variant-numeric: tabular-nums; }

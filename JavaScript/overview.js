@@ -1,3 +1,5 @@
+import { setupBoard } from "./board.js?v=2";
+import { headline } from "./reading.js?v=1";
 /**
  * Vue générale — description et exploration indépendante des deux populations.
  * Compatible avec loadData() de JavaScript/data.js et les événements de room.js.
@@ -13,7 +15,7 @@ const SOURCES = [
 const GENDER = { Female: {label:"Femmes",color:"#008ea0"}, Male:{label:"Hommes",color:"#d6336c"}, Other:{label:"Autre",color:"#b08a00"} };
 const LEVEL = {"High School":"Secondaire (High School)","Undergraduate":"Undergraduate","Graduate":"Graduate"};
 // Données SSMAddiction : trois nuances de l'indigo de la source.
-const REL = {Single:{label:"Célibataire",color:"#3634a3"},"In Relationship":{label:"En couple",color:"#7d7ae8"},Complicated:{label:"Compliqué",color:"#a9a7f0"}};
+const REL = {Single:{label:"Célibataire",color:"#3634a3"},"In Relationship":{label:"En couple",color:"#6c69e0"},Complicated:{label:"Compliqué",color:"#9a97ee"}};
 const EMPTY = "Aucun étudiant dans cette sélection.";
 const fmt = new Intl.NumberFormat("fr-FR");
 const pctFmt = new Intl.NumberFormat("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -143,7 +145,7 @@ export function renderOverview(data){
     root.classList.add("ov-root");
     const header=el("div",{class:"ov-heading"});
     header.append(el("h2",{},"Vue générale"),el("p",{},"Découvrir les populations étudiées."));
-    const cards=el("div",{class:"ov-datasets",id:"ov-datasets"});
+    const datasets=Object.fromEntries(SOURCES.map(s=>[s.key,el("article",{class:"card ov-dataset","data-source":s.key})]));
     const toolbar=el("div",{class:"ov-toolbar"});
     const filters=el("div",{class:"ov-filters"});
     const status=el("div",{class:"ov-status",role:"status","aria-live":"polite"});
@@ -152,16 +154,23 @@ export function renderOverview(data){
     const controlsWrap=el("div",{class:"ov-controls"});
     controlsWrap.append(filters,reset);
     toolbar.append(controlsWrap,status,chips);
-    const grid=el("div",{class:"ov-grid"});
-    grid.append(
+    const sheets=[
       bodyCard("Répartition par genre","Part de chaque genre dans chaque population.","ov-gender",true),
       bodyCard("Distribution des âges","Part des étudiants à chaque âge, par population.","ov-age",true),
       bodyCard("Répartition géographique","Effectifs par pays déclaré · SSMAddiction.","ov-country",true),
       bodyCard("Niveau d’études","Répartition des niveaux déclarés · SSMAddiction.","ov-level"),
       bodyCard("Statut relationnel","Répartition des statuts déclarés · SSMAddiction.","ov-relationship")
-    );
-    const foot=el("p",{class:"ov-board-note"},"");
-    root.append(header,cards,toolbar,grid,foot);
+    ];
+    // Chaque graphique est une feuille punaisée : x, y, largeur, hauteur (tableau de 1100 × 620), inclinaison. out : rangée sur la tablette au départ.
+    setupBoard({root,header,toolbar,redraw:()=>{renderAge();renderCountry();},papers:[
+      {id:"students",title:"SSMAddiction",node:datasets.students,box:[20,86,262,250,-.6]},
+      {id:"productivity",title:"Productivity",node:datasets.productivity,box:[20,356,262,250,.5]},
+      {id:"gender",title:"Répartition par genre",node:sheets[0],box:[314,98,778,250,.3],out:true},
+      {id:"age",title:"Distribution des âges",node:sheets[1],box:[302,86,778,250,-.2]},
+      {id:"country",title:"Répartition géographique",node:sheets[2],box:[302,356,778,250,.2]},
+      {id:"level",title:"Niveau d’études",node:sheets[3],box:[290,368,444,250,-.4],out:true},
+      {id:"relationship",title:"Statut relationnel",node:sheets[4],box:[750,366,340,250,.5],out:true}
+    ]});
     const find=id=>root.querySelector("#"+id);
     const tip=el("div",{class:"ov-tooltip",role:"tooltip",hidden:""});
     document.body.append(tip);
@@ -229,13 +238,13 @@ export function renderOverview(data){
         for(const [k,label,clear] of list)if(label)chips.append(makeButton(label+" ×",()=>{clear();update();},{class:"ov-chip","aria-label":"Enlever le filtre "+label,"data-ov-focus":"chip-"+k}));
     }
     function renderCards(){
-        cards.replaceChildren();
         for(const s of SOURCES){
-            const base=sourceRows[s.key],rows=getRows(s.key),node=el("article",{class:"card ov-dataset","data-source":s.key});
+            const base=sourceRows[s.key],rows=getRows(s.key),node=datasets[s.key],body=el("div",{class:"ov-dataset-body"});
+            node.querySelector(".ov-dataset-body")?.remove();node.append(body);
             node.style.setProperty("--dataset-color",s.color);
-            node.append(el("span",{class:"ov-source"},s.name),el("h3",{},s.title));
-            if(!base.length){node.append(el("p",{class:"ov-empty"},data[s.key]?.error?"Fichier indisponible : vérifie "+(s.key==="students"?"Data/clean/students_clean.csv":"Data/clean/productivity_clean.csv"):"Source indisponible."));cards.append(node);continue;}
-            node.append(el("strong",{class:"ov-count"},fmt.format(rows.length)),el("p",{class:"ov-description"},"Étudiants sélectionnés sur "+fmt.format(base.length)));
+            body.append(el("span",{class:"ov-source"},s.name),el("h3",{},s.title));
+            if(!base.length){body.append(el("p",{class:"ov-empty"},data[s.key]?.error?"Fichier indisponible : vérifie "+(s.key==="students"?"Data/clean/students_clean.csv":"Data/clean/productivity_clean.csv"):"Source indisponible."));continue;}
+            body.append(el("strong",{class:"ov-count"},fmt.format(rows.length)),el("p",{class:"ov-description"},"Étudiants sélectionnés sur "+fmt.format(base.length)));
             const ages=rows.map(ageOf).filter(Number.isFinite);
             const range=ages.length?Math.min(...ages)+"–"+Math.max(...ages)+" ans":"—";
             const fields=s.columns.filter(k=>Object.hasOwn(base[0],k)).length;
@@ -244,7 +253,7 @@ export function renderOverview(data){
             if(s.key==="students")specs.push(["Pays",fmt.format(new Set(rows.map(r=>countryKey(r.Country)).filter(Boolean)).size)],["Plateformes",fmt.format(new Set(rows.map(r=>r.Most_Used_Platform).filter(Boolean)).size)]);
             else specs.push(["Pays","Non renseignés"],["Plateformes","Non renseignées"]);
             for(const [k,v] of specs)dl.append(el("dt",{},k),el("dd",{},v));
-            node.append(dl);cards.append(node);
+            body.append(dl);
         }
     }
     function legend(node,items,field=null){
@@ -306,19 +315,19 @@ export function renderOverview(data){
         const denominators=selectedSources.map(s=>s.name+" : n = "+fmt.format(s.rows.length)).join(" · ");
         node.append(el("p",{class:"ov-description"},denominators));
         const ages=Array.from({length:ageMax-ageMin+1},(_,i)=>ageMin+i);
-        const W=Math.max(280,Math.floor(node.clientWidth||850)),H=W<500?310:340;
-        const m={left:49,right:13,top:15,bottom:56};
+        const W=Math.max(280,Math.floor(node.clientWidth||850)),H=node.closest(".board-surface")?166:W<500?310:340;
+        const pinned=!!node.closest(".board-surface"),m=pinned?{left:54,right:10,top:12,bottom:30}:{left:49,right:13,top:15,bottom:56};
         const x=d3.scaleBand().domain(ages).range([m.left,W-m.right]).padding(0.19);
         const sub=d3.scaleBand().domain(series.map(s=>s.key)).range([0,x.bandwidth()]).padding(.10);
         const values=series.flatMap(s=>{const counts=countBy(s.rows,ageOf);return ages.map(a=>({a,s,n:counts.get(a)||0,total:s.rows.length,v:pct(counts.get(a)||0,s.rows.length)}));});
         const upper=Math.max(5,d3.max(values,d=>d.v)||0);
         const y=d3.scaleLinear().domain([0,upper]).nice(5).range([H-m.bottom,m.top]);
         const svg=d3.select(node).append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("class","ov-svg").attr("role","group").attr("aria-label","Distribution des âges en pourcentage");
-        svg.append("g").attr("class","ov-gridlines").attr("transform",`translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d=>d+" %").tickSize(-(W-m.left-m.right)));
+        svg.append("g").attr("class","ov-gridlines").attr("transform",`translate(${m.left},0)`).call(d3.axisLeft(y).ticks(pinned?3:5).tickFormat(d=>d+" %").tickSize(-(W-m.left-m.right)));
         const step=Math.max(1,Math.ceil(ages.length/Math.max(4,Math.floor((W-m.left-m.right)/38))));
         const ticks=ages.filter((a,i)=>i%step===0||i===ages.length-1);
         svg.append("g").attr("class","ov-axis").attr("transform",`translate(0,${H-m.bottom})`).call(d3.axisBottom(x).tickValues(ticks).tickSizeOuter(0));
-        svg.append("text").attr("class","ov-axis-title").attr("x",(W+m.left-m.right)/2).attr("y",H-11).attr("text-anchor","middle").text("Âge (années)");
+        if(!pinned)svg.append("text").attr("class","ov-axis-title").attr("x",(W+m.left-m.right)/2).attr("y",H-11).attr("text-anchor","middle").text("Âge (années)");
         svg.selectAll("rect.ov-age-mark").data(values.filter(d=>d.n>0)).join("rect")
           .attr("class","ov-age-mark").attr("x",d=>x(d.a)+sub(d.s.key)).attr("y",d=>y(d.v))
           .attr("width",sub.bandwidth()).attr("height",d=>y(0)-y(d.v)).attr("rx",4).attr("fill",d=>d.s.color)
@@ -351,6 +360,21 @@ export function renderOverview(data){
         stacked(node,[{name:"SSMAddiction",rows:getRows("students","relationship"),key:r=>r.Relationship_Status}],relations,
             relations.map(k=>({key:k,label:labelRel(k),color:REL[k]?.color||"#8e8e93"})),"relationship",labelRel);
     }
+    // Titres calculés sur les données affichées ; neutres si le constat n'est plus vrai.
+    function renderTitles(){
+        const set=(id,finding,topic,info)=>headline(find(id+"-heading"),finding,topic,info);
+        const ssm=getRows("students"),prod=getRows("productivity");
+        const women=rows=>{const c=countBy(rows,genderKey);return rows.length?pct((c.get("Female")||0)-(c.get("Male")||0),rows.length):99;};
+        set("ov-gender",!state.gender&&Math.abs(women(ssm))<5&&Math.abs(women(prod))<5?"Autant de femmes que d’hommes dans les deux jeux de données":null,"Répartition par genre",["Chaque barre représente 100 % des étudiants d’une source.","Clique sur une couleur pour filtrer tout le tableau."]);
+        const a=d3.median(getRows("students","age"),ageOf),b=d3.median(getRows("productivity","age"),ageOf);
+        set("ov-age",a!==undefined&&b!==undefined&&a<b?`SSMAddiction est plus jeune : ${fmt.format(a)} ans contre ${fmt.format(b)}`:null,"Distribution des âges",["Le titre compare les âges médians des deux sources.","Hauteur des barres : part des étudiants de chaque source à cet âge (en années).","Clique sur une barre pour sélectionner cet âge. Une barre absente correspond à un effectif nul."]);
+        const top=[...countBy(getRows("students","country"),r=>r.Country)].sort((x,y)=>y[1]-x[1]);
+        set("ov-country",top.length>2&&top[0][1]>top[2][1]?`${top[0][0]} et ${top[1][0]} sont les pays les plus représentés`:null,"Répartition géographique",["Source : SSMAddiction. Plus un pays est foncé, plus il compte d’étudiants dans cet échantillon.","Agrandis la feuille pour zoomer sur la carte et voir dix pays."]);
+        const lv=[...countBy(getRows("students","level"),r=>r.Academic_Level)].sort((x,y)=>y[1]-x[1]),nl=d3.sum(lv,d=>d[1]);
+        set("ov-level",lv.length>2&&(lv[0][1]+lv[1][1])/nl>=.9?`${Math.round(pct(lv[0][1]+lv[1][1],nl))} % sont en ${labelLevel(lv[0][0])} ou ${labelLevel(lv[1][0])}`:null,"Niveau d’études",["Source : SSMAddiction. Clique sur un niveau pour filtrer le tableau."]);
+        const st=[...countBy(getRows("students","relationship"),r=>r.Relationship_Status)].sort((x,y)=>y[1]-x[1]),ns=d3.sum(st,d=>d[1]);
+        set("ov-relationship",st.length&&st[0][1]/ns>.5?`Plus de la moitié : ${labelRel(st[0][0]).toLowerCase()}`:null,"Statut relationnel",["Source : SSMAddiction. Clique sur une couleur pour filtrer le tableau."]);
+    }
     function renderCountry(){
         const node=find("ov-country");
         if(!sourceRows.students.length){chartEmpty(node,"SSMAddiction indisponible.");return;}
@@ -373,7 +397,7 @@ export function renderOverview(data){
         }
         list.append(el("p",{class:"ov-chart-help"},"Tous les pays sont accessibles via le filtre Pays (SSM)."));
         if(!features){map.append(el("p",{class:"ov-empty"},mapError?"Fond de carte indisponible. Le classement et le filtre pays restent utilisables.":"Chargement du fond de carte…"));return;}
-        const W=Math.max(270,Math.floor(map.clientWidth||680)),H=Math.max(190,Math.round(W*.55));
+        const W=Math.max(270,Math.floor(map.clientWidth||680)),H=map.closest(".board-surface")?190:Math.max(190,Math.round(W*.55));
         const fc={type:"FeatureCollection",features};
         const projection=d3.geoNaturalEarth1().fitExtent([[6,7],[W-6,H-7]],fc);
         const path=d3.geoPath(projection);
@@ -414,7 +438,7 @@ export function renderOverview(data){
     function update(){
         if(terminated)return;
         const focus=document.activeElement?.getAttribute("data-ov-focus");
-        hideTip();renderControls();renderCards();renderGender();renderAge();renderLevel();renderRelationship();renderCountry();
+        hideTip();renderControls();renderCards();renderGender();renderAge();renderLevel();renderRelationship();renderCountry();renderTitles();
         if(focus){const matching=[...root.querySelectorAll("[data-ov-focus]")].find(n=>n.getAttribute("data-ov-focus")===focus);matching?.focus({preventScroll:true});}
     }
     let resizeFrame=0,lastWidth=-1;

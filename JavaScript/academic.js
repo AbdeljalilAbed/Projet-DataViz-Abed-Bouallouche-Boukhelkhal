@@ -1,7 +1,8 @@
 /* Espace PC — exclusivement Productivity, D3 v7. Aucun chiffre codé en dur. */
+import { headline } from "./reading.js?v=1";
 const N = new Intl.NumberFormat("fr-FR");
 const F = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
-const fmt = v => Number.isFinite(v) ? F.format(Math.abs(v)<.005?0:v) : "—";
+const fmt = v => Number.isFinite(v) ? F.format(Math.abs(v)<.005?0:v).replace("-","−") : "—";
 const colors = {data:"#e8710a",context:"#8e8e93",select:"#0071e3",ink:"#1d1d1f",muted:"#6e6e73",line:"#e5e5ea",paper:"#ffffff"};
 const durations = [
     ["study_hours_per_day","Études",colors.context],
@@ -41,8 +42,8 @@ function el(tag,attrs={},text){
 function button(label,fn,attrs={}){const b=el("button",{type:"button",...attrs},label);b.onclick=fn;return b;}
 function card(title,desc,wide=false){
     const a=el("article",{class:"ac-card"+(wide?" ac-wide":"")});
-    const h=el("h3",{},title), p=el("p",{class:"ac-desc"},desc),body=el("div",{class:"ac-chart"});
-    a.append(h,p,body);return {a,body};
+    const h=el("h3",{},title),body=el("div",{class:"ac-chart"});
+    a.append(h,body);headline(h,null,title,[desc]);return {a,body,h,title,desc,finding:null};
 }
 function svgChart(node,w,h,label){
     return d3.select(node).append("svg").attr("class","ac-svg").attr("viewBox",`0 0 ${w} ${h}`).attr("role","group").attr("aria-label",label);
@@ -151,7 +152,8 @@ export function renderAcademic(data){
     function renderTime(r){
         const n=time.body;n.replaceChildren();if(!r.length){empty(n);return;}
         const data=durations.map(([key,label,color])=>{const values=r.map(d=>d[key]).sort(d3.ascending);return {key,label,color,mean:d3.mean(values),med:d3.quantileSorted(values,.5),q1:d3.quantileSorted(values,.25),q3:d3.quantileSorted(values,.75)};});
-        const W=690,H=295,L=122,R=67,T=22,B=50, svg=svgChart(n,W,H,"Durée quotidienne par activité, moyenne et intervalle interquartile");
+        time.finding=r.length?`${d3.greatest(data,d=>d.mean).label} et ${low([...data].sort((a,b)=>b.mean-a.mean)[1].label)} occupent le plus d’heures`:null;
+        const W=690,H=320,L=132,R=74,T=22,B=50, svg=svgChart(n,W,H,"Durée quotidienne par activité, moyenne et intervalle interquartile");
         const x=d3.scaleLinear().domain([0,12]).range([L,W-R]),y=d3.scalePoint().domain(data.map(d=>d.label)).range([T+12,H-B-10]);
         axis(svg.append("g").attr("transform",`translate(0,${H-B})`).call(d3.axisBottom(x).ticks(6).tickFormat(d=>d+" h")));
         axis(svg.append("g").attr("transform",`translate(${L},0)`).call(d3.axisLeft(y).tickSize(0)));
@@ -171,13 +173,13 @@ export function renderAcademic(data){
         const settings=el("div",{class:"ac-controls ac-chart-controls"});n.append(settings);
         field(settings,"Activité (boxplots)",digitalInputs.map(([k,l])=>[k,l]),state.boxX,v=>{state.boxX=v;state.boxSelected=null;},"box-x");
         field(settings,"Indicateur (boxplots)",outcomes.map(([k,l])=>[k,l]),state.boxY,v=>state.boxY=v,"box-y");
-        box.a.querySelector("h3").textContent=outcomeLabel(state.boxY).replace(" (%)","")+" selon l’usage numérique";
+        box.title=outcomeLabel(state.boxY).replace(" (%)","")+" selon l’usage numérique";box.finding=null;
         if(!r.length){empty(n);return;}
         const key=state.boxX, max=inputMax(key), label=inputLabel(key), yLabel=outcomeLabel(state.boxY);
         const groups=d3.range(0,max,2).map(lo=>({lo,hi:lo+2,values:[]}));
         for(const row of r){const [lo]=interval(row[key],max,2);groups[lo/2].values.push(row[state.boxY]);}
         for(const g of groups){g.stats=boxSummary(g.values);g.label=range([g.lo,g.hi],max);}
-        const W=690,H=354,L=62,R=20,T=18,B=68, svg=svgChart(n,W,H,yLabel+" par tranche de "+label.toLowerCase());
+        const W=690,H=380,L=68,R=20,T=18,B=80, svg=svgChart(n,W,H,yLabel+" par tranche de "+label.toLowerCase());
         const x=d3.scaleBand().domain(groups.map(g=>g.label)).range([L,W-R]).padding(.24);
         const y=d3.scaleLinear().domain([0,100]).range([H-B,T]);
         svg.append("g").attr("class","ac-gridlines").attr("transform",`translate(${L},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-L-R)).tickFormat(""));
@@ -193,12 +195,12 @@ export function renderAcademic(data){
         vis.append("rect").attr("x",g=>center(g)-bw/2).attr("y",g=>y(g.stats.q3)).attr("width",bw).attr("height",g=>Math.max(1,y(g.stats.q1)-y(g.stats.q3))).attr("fill","#ffe3c7").attr("stroke",g=>active(g)?colors.select:colors.data).attr("stroke-width",g=>active(g)?2.5:1.5).attr("rx",2);
         vis.append("line").attr("x1",g=>center(g)-bw/2).attr("x2",g=>center(g)+bw/2).attr("y1",g=>y(g.stats.med)).attr("y2",g=>y(g.stats.med)).attr("stroke",colors.ink).attr("stroke-width",2.5);
         vis.each(function(g){d3.select(this).selectAll("circle.ac-outlier").data([...new Set(g.stats.outliers)]).join("circle").attr("class","ac-outlier").attr("cx",center(g)).attr("cy",d=>y(d)).attr("r",2).attr("fill",colors.data).attr("opacity",.55);});
-        svg.selectAll(".ac-box-count").data(groups).join("text").attr("class","ac-box-count").attr("x",center).attr("y",H-B+35).attr("text-anchor","middle").text(g=>"n = "+N.format(g.values.length)+(g.values.length&&g.values.length<30?" *":""));
+        svg.selectAll(".ac-box-count").data(groups).join("text").attr("class","ac-box-count").attr("x",center).attr("y",H-B+42).attr("text-anchor","middle").text(g=>"n = "+N.format(g.values.length)+(g.values.length&&g.values.length<30?" *":""));
         svg.selectAll("rect.ac-box-target").data(groups).join("rect").attr("class","ac-box-target").attr("x",g=>x(g.label)).attr("y",T).attr("width",x.bandwidth()).attr("height",H-B-T).attr("fill","transparent")
           .each(function(g){const a=g.stats,info=label+" "+g.label+" · n = "+N.format(g.values.length)+(a&&a.n>=30?" · médiane "+fmt(a.med)+unit+" · Q1 "+fmt(a.q1)+unit+" · Q3 "+fmt(a.q3)+unit+" · moustaches "+fmt(a.low)+"–"+fmt(a.high)+unit+" · "+N.format(a.outliers.length)+" observations hors moustaches":" · effectif insuffisant (< 30)");wire(this,info,g.values.length?()=>{state.boxSelected=active(g)?null:{key,range:[g.lo,g.hi]};update();}:null,"box-"+g.lo,!!active(g));});
         axisLabel(svg,(W+L-R)/2,H-7,label+" (h/j)");axisLabel(svg,14,(T+H-B)/2,yLabel,true);
         n.append(el("p",{class:"ac-legend"},"Boîte : Q1–Q3 (50 % centraux) · Trait : médiane · Moustaches : valeurs dans 1,5 × IQR · Points : observations hors moustaches."));
-        if(good.length>1){const medians=good.map(g=>g.stats.med);n.append(el("p",{class:"ac-insight"},"Médianes observées : "+fmt(d3.min(medians))+" à "+fmt(d3.max(medians))+unit+" sur les tranches ayant au moins 30 étudiants. Écart entre médianes : "+fmt(d3.max(medians)-d3.min(medians))+(state.boxY==="attendance_percentage"?" points de pourcentage.":" points.")));}
+        if(good.length>1){const medians=good.map(g=>g.stats.med),gap=d3.max(medians)-d3.min(medians);box.finding=gap<3?`${({attendance_percentage:"La présence",final_grade:"La note finale",focus_score:"La concentration",productivity_score:"La productivité"})[state.boxY]} change à peine selon ${({phone_usage_hours:"le temps de téléphone",social_media_hours:"le temps de réseaux",youtube_hours:"le temps de YouTube",gaming_hours:"le temps de jeu"})[key]}`:`${({attendance_percentage:"Présence",final_grade:"Note finale",focus_score:"Concentration",productivity_score:"Productivité"})[state.boxY]} : jusqu’à ${Math.round(gap)} points d’écart selon ${({phone_usage_hours:"le temps de téléphone",social_media_hours:"le temps de réseaux",youtube_hours:"le temps de YouTube",gaming_hours:"le temps de jeu"})[key]}`;n.append(el("p",{class:"ac-insight"},"Médianes observées : "+fmt(d3.min(medians))+" à "+fmt(d3.max(medians))+unit+" sur les tranches ayant au moins 30 étudiants. Écart entre médianes : "+fmt(d3.max(medians)-d3.min(medians))+(state.boxY==="attendance_percentage"?" points de pourcentage.":" points.")));}
         n.append(el("p",{class:"ac-note"},"Clique sur une tranche pour filtrer les autres graphiques. Les boîtes conservent le contexte des autres filtres (n = "+N.format(r.length)+"). Les groupes de moins de 30 étudiants (*) ne sont pas résumés."));
     }
     function renderDensity(r){
@@ -212,7 +214,7 @@ export function renderAcademic(data){
         for(const row of r){const [x0]=interval(row[state.x],maxX,xStep),[y0]=interval(row[state.y],maxY,yStep);const k=x0+"-"+y0;map.set(k,(map.get(k)||0)+1);}
         const cells=d3.range(0,maxX,xStep).flatMap(x0=>d3.range(0,maxY,yStep).map(y0=>({x0,y0,n:map.get(x0+"-"+y0)||0})));
         const mx=d3.max(cells,d=>d.n)||1;
-        const W=690,H=345,L=62,R=20,T=14,B=58,svg=svgChart(n,W,H,"Densité des étudiants par durée et résultat");
+        const W=690,H=360,L=68,R=20,T=14,B=62,svg=svgChart(n,W,H,"Densité des étudiants par durée et résultat");
         const x=d3.scaleLinear().domain([0,maxX]).range([L,W-R]),y=d3.scaleLinear().domain([0,100]).range([H-B,T]);
         const color=d3.scaleSequential().domain([1,Math.max(2,mx)]).interpolator(d3.interpolateRgb("#fff0e0","#b34700"));
         const xLabel=inputs.find(d=>d[0]===state.x)[1],yLabel=outcomes.find(d=>d[0]===state.y)[1];
@@ -222,7 +224,7 @@ export function renderAcademic(data){
         axis(svg.append("g").attr("transform",`translate(${L},0)`).call(d3.axisLeft(y).ticks(5)));
         axisLabel(svg,(W+L-R)/2,H-12,xLabel+" (h/j)");axisLabel(svg,15,(T+H-B)/2,yLabel,true);
         ramp(n,"#fff0e0","#b34700","1",N.format(mx),"Nombre d’étudiants", "0 : gris");
-        const corr=pearson(r,state.x,state.y);
+        const corr=pearson(r,state.x,state.y);density.title=`${xLabel} et ${low(yLabel).replace(" (%)","")}`;density.finding=corr===null?null:Math.abs(corr)<.1?`Aucun lien visible entre ${low(xLabel).replace("youTube","YouTube")} et ${low(yLabel).replace(" (%)","")}`:Math.abs(corr)>=.3?`${xLabel} et ${low(yLabel).replace(" (%)","")} ${corr>0?"augmentent ensemble":"évoluent en sens inverse"}`:null;
         n.append(el("p",{class:"ac-insight"},`${xLabel} et ${yLabel.toLowerCase()} : ${correlationText(corr)} · n = ${N.format(r.length)}.`+(corr!==null&&Math.abs(corr)<.1?" Association linéaire très faible dans cette sélection.":"")));
     }
     function ramp(node,c1,c2,min,max,label,extra){
@@ -237,9 +239,12 @@ export function renderAcademic(data){
         const key=state.heatX,max=inputMax(key),label=inputLabel(key),nc=max/2;
         const cells=d3.range(0,10,2).flatMap(s=>d3.range(0,max,2).map(p=>({study:[s,s+2],usage:[p,p+2],rows:[]})));
         for(const row of r){const si=interval(row.study_hours_per_day,10,2)[0]/2,pi=interval(row[key],max,2)[0]/2;cells[si*nc+pi].rows.push(row);}
-        const W=690,H=340,L=62,R=20,T=14,B=56,svg=svgChart(n,W,H,"Productivité moyenne selon heures d’études et "+label.toLowerCase());
+        const W=690,H=360,L=68,R=20,T=14,B=62,svg=svgChart(n,W,H,"Productivité moyenne selon heures d’études et "+label.toLowerCase());
         const x=d3.scaleLinear().domain([0,10]).range([L,W-R]),y=d3.scaleLinear().domain([0,max]).range([H-B,T]);
         const color=d3.scaleSequential().domain([0,100]).interpolator(d3.interpolateRgb("#fff0e0","#b34700"));
+        const rs=pearson(r,"study_hours_per_day","productivity_score"),rk=pearson(r,key,"productivity_score");
+        heat.title=`Productivité selon les études et ${low(label).replace("youTube","YouTube")}`;
+        heat.finding=rs!==null&&rs>=.3?(Math.abs(rk)<.1?`La productivité suit les heures d’études, pas ${({phone_usage_hours:"le téléphone",social_media_hours:"les réseaux sociaux",youtube_hours:"YouTube",gaming_hours:"les jeux vidéo"})[key]}`:"La productivité augmente avec les heures d’études"):null;
         const active=d=>state.selected?.key===key&&state.selected.study[0]===d.study[0]&&state.selected.usage[0]===d.usage[0];
         const fill=d=>d.rows.length>=30?color(d3.mean(d.rows,a=>a.productivity_score)):"#e5e5ea";
         const g=svg.selectAll("g.ac-cell").data(cells).join("g").attr("class","ac-cell");
@@ -262,7 +267,8 @@ export function renderAcademic(data){
         const label=outcomes.find(a=>a[0]===state.corrY)[1];
         const data=factors.filter(d=>d[0]!==state.corrY).map(([k,l])=>({k,l,r:pearson(r,k,state.corrY)})).filter(d=>d.r!==null).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));
         if(!data.length){empty(n);return;}
-        const W=690,H=40+data.length*29,L=136,R=42,T=12,B=38,svg=svgChart(n,W,H,"Corrélations avec "+label);
+        corr.title=`Facteurs liés à : ${low(label).replace(" (%)","")}`;corr.finding=Math.abs(data[0].r)>=.1?`${data[0].l} : le facteur le plus lié ${({productivity_score:"à la productivité",focus_score:"à la concentration",final_grade:"à la note finale",attendance_percentage:"à la présence"})[state.corrY]}`:"Aucun facteur n’est vraiment lié à cet indicateur";
+        const W=690,H=44+data.length*32,L=142,R=48,T=12,B=38,svg=svgChart(n,W,H,"Corrélations avec "+label);
         const x=d3.scaleLinear().domain([-1,1]).range([L,W-R]),y=d3.scaleBand().domain(data.map(d=>d.l)).range([T,H-B]).padding(.24);
         svg.append("line").attr("x1",x(0)).attr("x2",x(0)).attr("y1",T).attr("y2",H-B).attr("stroke",colors.ink).attr("stroke-width",1);
         axis(svg.append("g").attr("transform",`translate(0,${H-B})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format(".1f"))));
@@ -275,9 +281,15 @@ export function renderAcademic(data){
         n.append(el("p",{class:"ac-legend"},"À droite de zéro : association positive · À gauche : association négative."));
         n.append(el("p",{class:"ac-insight"},label+" : "+data[0].l+" présente la corrélation absolue la plus élevée parmi les variables affichées ("+correlationText(data[0].r)+")."));
     }
+    // Titre calculé + notes de méthode rangées derrière ⓘ.
+    function present(c){
+        const notes=[...c.body.querySelectorAll(".ac-note")];notes.forEach(n=>n.remove());
+        headline(c.h,c.finding,c.title,[c.desc,...notes.map(n=>n.textContent)]);
+    }
+    const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
     function update(){
         const focus=document.activeElement?.getAttribute("data-ac-focus");hide();
-        const r=subset();renderControls(r);renderKpis(r);renderTime(r);renderBox(subset("box"));renderDensity(r);renderHeat(subset("heat"));renderCorr(r);
+        const r=subset();renderControls(r);renderKpis(r);renderTime(r);renderBox(subset("box"));renderDensity(r);renderHeat(subset("heat"));renderCorr(r);[time,box,density,heat,corr].forEach(present);
         if(focus)[...root.querySelectorAll("[data-ac-focus]")].find(n=>n.getAttribute("data-ac-focus")===focus)?.focus({preventScroll:true});
     }
     document.addEventListener("scroll",hide,true);

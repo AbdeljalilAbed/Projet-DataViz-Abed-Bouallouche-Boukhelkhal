@@ -1,9 +1,15 @@
 import { loadData } from "./data.js?v=5";
-import { renderOverview } from "./overview.js?v=7";
-import { renderAcademic } from "./academic.js?v=4";
-import { renderSleep } from "./sleep.js?v=2";
-import { renderJournal } from "./journal.js?v=1";
-import { renderProfiles } from "./profiles.js?v=1";
+import { renderOverview } from "./overview.js?v=9";
+import { renderAcademic } from "./academic.js?v=5";
+import { renderSleep } from "./sleep.js?v=3";
+import { renderJournal } from "./journal.js?v=3";
+import { renderProfiles } from "./profiles.js?v=3";
+import { initBook, initCard, initClock } from "./objects.js?v=2";
+
+// Les objets réagissent même avant l'arrivée des données.
+initBook(document.getElementById("journal-book"));
+initCard(document.getElementById("student-card"));
+initClock(document.getElementById("sleep-clock"));
 
 async function init() {
   try {

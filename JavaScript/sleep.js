@@ -1,6 +1,9 @@
 // Panneau « Lit et réveil » : grille 2 × 2, survol et sélection liée (SSMAddiction).
 const F = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
-const W = 600, H = 380, M = { t: 28, r: 18, b: 52, l: 52 };
+import { headline } from "./reading.js?v=1";
+// Dimensions mesurées à chaque dessin : le texte garde sa taille réelle à l'écran.
+let W = 600, H = 380;
+const M = { t: 34, r: 18, b: 56, l: 52 };
 const BANDS = [["≤ 3 h", 0, 3], ["3–4 h", 3, 4], ["4–5 h", 4, 5], ["> 5 h", 5, Infinity]];
 const sleep = d => d.sleep_hours, usage = d => d.social_media_hours;
 const lin = (domain, range) => d3.scaleLinear(domain, range);
@@ -59,7 +62,18 @@ export function renderSleep(data) {
         return svg;
     }
 
+    const h3 = id => document.querySelector(id).closest(".card").querySelector("h3");
+    const q = (rows, p) => F.format(d3.quantile(rows, p, sleep));
+    const link = (rows, a, b) => { // corrélation de Pearson
+        if (rows.length < 3) return 0;
+        const ma = d3.mean(rows, a), mb = d3.mean(rows, b);
+        return d3.sum(rows, d => (a(d) - ma) * (b(d) - mb)) / Math.sqrt(d3.sum(rows, d => (a(d) - ma) ** 2) * d3.sum(rows, d => (b(d) - mb) ** 2)) || 0;
+    };
+    const PICK = "Clique sur une forme pour retrouver ces étudiants, en jaune, sur les autres écrans.";
+
     function histogram(rows, sel) {
+        headline(h3("#sleep-distribution"), rows.length > 3 ? `La moitié des étudiants dort entre ${q(rows, .25)} et ${q(rows, .75)} h` : null, "Distribution des heures de sommeil",
+            ["Hauteur des barres : nombre d’étudiants par tranche d’une demi-heure.", PICK]);
         const x = xl([3.5, 10]);
         const bins = d3.bin().value(sleep).domain(x.domain()).thresholds(d3.range(4, 10, .5))(rows);
         const y = yl([0, d3.max(bins, b => b.length)]).nice();
@@ -76,6 +90,8 @@ export function renderSleep(data) {
     }
 
     function scatter(rows, sel) {
+        headline(h3("#sleep-usage"), link(rows, usage, sleep) < -.3 ? "Plus le temps de réseaux augmente, plus le sommeil diminue" : null, "Usage des réseaux et sommeil",
+            ["Chaque point regroupe les étudiants qui ont le même usage et le même sommeil : plus il est gros, plus ils sont nombreux.", "Une association ne prouve pas un lien de cause à effet.", PICK]);
         const x = xl([1, 9]), y = yl([3, 10]);
         const svg = chart("#sleep-usage", x, y, "Réseaux sociaux (h par jour)", "Sommeil (h)");
         const points = d3.groups(rows, d => usage(d) + "|" + sleep(d)).map(([key, list]) => ({ key, list }));
@@ -90,6 +106,10 @@ export function renderSleep(data) {
     }
 
     function boxplots(rows, sel) {
+        const med = ([, lo, hi]) => { const v = rows.filter(d => usage(d) > lo && usage(d) <= hi); return v.length >= 30 ? d3.median(v, sleep) : null; };
+        const first = med(BANDS[0]), last = med(BANDS.at(-1));
+        headline(h3("#sleep-boxplot"), first !== null && last !== null && first - last >= .5 ? `Au-delà de 5 h d’usage, le sommeil médian tombe à ${F.format(last)} h` : null, "Sommeil par tranche d’usage",
+            ["Boîte : la moitié centrale des étudiants. Trait dans la boîte : médiane. Points : valeurs éloignées des autres.", "n : nombre d’étudiants dans la tranche.", PICK]);
         const x = d3.scaleBand(BANDS.map(b => b[0]), [M.l, W - M.r]).padding(.35), y = yl([3, 10]);
         const svg = chart("#sleep-boxplot", x, y, "Usage quotidien", "Sommeil (h)");
         for (const [label, lo, hi] of BANDS) {
@@ -114,6 +134,8 @@ export function renderSleep(data) {
     }
 
     function addiction(rows, sel) {
+        headline(h3("#sleep-addiction"), link(rows, d => +d.Addicted_Score, sleep) < -.3 ? "Plus l’addiction est forte, plus le sommeil est court" : null, "Addiction et sommeil",
+            ["Chaque point : sommeil moyen des étudiants qui ont ce score d’addiction.", "Point vide : moins de 30 étudiants, à lire avec prudence.", PICK]);
         const means = list => d3.rollups(list, v => ({ n: v.length, mean: d3.mean(v, sleep) }), d => +d.Addicted_Score)
             .map(([score, s]) => ({ score, ...s })).sort((a, b) => a.score - b.score);
         const x = xl([1.5, 9.5]), y = yl([3, 10]);
@@ -139,8 +161,15 @@ export function renderSleep(data) {
         summary.text(shown.length
             ? `${picked ? "Sélection (" + picked.label + ") : " : ""}${shown.length} étudiants, ${F.format(d3.mean(shown, sleep))} h de sommeil et ${F.format(d3.mean(shown, usage))} h de réseaux en moyenne`
             : "Aucun étudiant pour ce choix.");
+        const slot = [...grid.node().querySelectorAll(".visual-slot")].find(n => n.clientWidth);
+        if (slot) { W = Math.max(280, slot.clientWidth); H = Math.max(200, slot.clientHeight); }
         [histogram, scatter, boxplots, addiction].forEach(f => f(rows, sel));
         if (focus) [...document.querySelectorAll("#sleep .sl-mark")].find(n => n.getAttribute("aria-label") === focus)?.focus({ preventScroll: true });
     }
+    let size = "";
+    new ResizeObserver(() => {
+        const n = grid.node(), now = n.clientWidth + "x" + n.clientHeight;
+        if (n.clientWidth && now !== size) { size = now; draw(); }
+    }).observe(grid.node());
     draw();
 }

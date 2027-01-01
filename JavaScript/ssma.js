@@ -1,6 +1,6 @@
 // Outils partagés par « Mon journal » et « Mon profil » (source : SSMAddiction).
 export const LOW_N = 30; // en dessous : « effectif faible »
-export const COLOR = { main: "#5856d6", soft: "#a9a7f0", pale: "#dddcfa", deep: "#3634a3", select: "#0071e3", ink: "#1d1d1f", muted: "#636368", grid: "#e5e5ea" };
+export const COLOR = { main: "#5856d6", soft: "#8a87e8", pale: "#eeedfd", deep: "#2e2b8f", select: "#0071e3", ink: "#1d1d1f", muted: "#636368", grid: "#e5e5ea" };
 export const GENDERS = { Female: "Femmes", Male: "Hommes" };
 export const LEVELS = { "High School": "Lycée", Undergraduate: "Licence", Graduate: "Master" };
 export const STATUSES = { Single: "Célibataire", "In Relationship": "En couple", Complicated: "Compliqué" };
@@ -9,7 +9,7 @@ export const BANDS = [["≤ 3 h", 0, 3], ["3–4 h", 3, 4], ["4–5 h", 4, 5], [
 export const addiction = d => +d.Addicted_Score, mental = d => +d.Mental_Health_Score, conflicts = d => +d.Conflicts_Over_Social_Media;
 export const usage = d => d.social_media_hours, sleep = d => d.sleep_hours;
 
-const nf = digits => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const nf = digits => { const f = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits }); return { format: v => f.format(v).replace("-", "−") }; };
 export const f0 = nf(0).format, f1 = nf(1).format;
 export const f2 = v => nf(2).format(Math.abs(v) < .005 ? 0 : v);
 export const students = n => `${f0(n)} étudiant${n > 1 ? "s" : ""}`;
@@ -60,30 +60,35 @@ export function wire(sel, text, { click, pressed, key } = {}) {
         .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run(e, d); } });
 }
 
-// SVG à la largeur réelle du conteneur : le texte garde sa taille sur mobile.
-export function canvas(id, height, label) {
-    const node = document.getElementById(id);
-    const W = Math.max(260, Math.floor(node.clientWidth));
-    const svg = d3.select(node).html("").append("svg").attr("class", "jp-svg").attr("viewBox", `0 0 ${W} ${height}`)
-        .attr("width", W).attr("height", height).attr("role", "group").attr("aria-label", label);
-    return { node, svg, W, H: height };
-}
-export function note(node, text, cls = "jp-note") { node.append(el("p", { class: cls }, text.replaceAll("n = ", "n\u00a0=\u00a0").replaceAll("r = ", "r\u00a0=\u00a0"))); }
-export function legend(node, items) {
-    const box = el("div", { class: "jp-legend" });
-    for (const [color, label, hollow] of items) {
-        const item = el("span"), dot = el("i");
-        if (hollow) dot.style.boxShadow = `inset 0 0 0 2px ${color}`; else dot.style.background = color;
-        item.append(dot, label);
-        box.append(item);
+const clean = text => text.replaceAll("n = ", "n\u00a0=\u00a0").replaceAll("r = ", "r\u00a0=\u00a0");
+// Prépare légende, dessin et phrase clé, puis mesure : le graphique occupe la place restante
+// dans l'objet (page, carte…), sans jamais l'agrandir. `min` : hauteur minimale lisible.
+export function frame(id, label, { legend = [], insight, min = 120, max = Infinity } = {}) {
+    const node = document.getElementById(id), plot = el("div", { class: "jp-plot" });
+    plot.style.minHeight = min + "px";
+    node.replaceChildren();
+    if (legend.length) {
+        const box = el("div", { class: "jp-legend" });
+        for (const [color, name, hollow] of legend) {
+            const item = el("span"), dot = el("i");
+            if (hollow) dot.style.boxShadow = `inset 0 0 0 2px ${color}`; else dot.style.background = color;
+            item.append(dot, name);
+            box.append(item);
+        }
+        node.append(box);
     }
-    node.prepend(box);
+    node.append(plot);
+    if (insight) node.append(el("p", { class: "jp-insight" }, clean(insight)));
+    const W = Math.max(200, Math.floor(plot.clientWidth)), H = Math.min(max, Math.max(min, Math.floor(plot.clientHeight)));
+    const svg = d3.select(plot).append("svg").attr("class", "jp-svg").attr("viewBox", `0 0 ${W} ${H}`)
+        .attr("width", W).attr("height", H).attr("role", "group").attr("aria-label", label);
+    return { svg, W, H, plot };
 }
 export const textOn = fill => d3.lab(fill).l > 52 ? COLOR.ink : "#fff";
 
-// Redessine quand la vue devient visible ou change de largeur, et garde le focus clavier.
+// Redessine quand la vue devient visible ou change de taille, et garde le focus clavier.
 export function mount(root, draw) {
-    let last = 0;
+    let last = "";
     const render = () => {
         if (!root.clientWidth) return;
         const key = document.activeElement?.getAttribute?.("data-jp");
@@ -92,6 +97,6 @@ export function mount(root, draw) {
         if (key) [...root.querySelectorAll("[data-jp]")].find(n => n.getAttribute("data-jp") === key)?.focus({ preventScroll: true });
         hideTip();
     };
-    new ResizeObserver(() => { if (root.clientWidth && root.clientWidth !== last) { last = root.clientWidth; render(); } }).observe(root);
+    new ResizeObserver(() => { const size = root.clientWidth + "x" + root.clientHeight; if (root.clientWidth && size !== last) { last = size; render(); } }).observe(root);
     return render;
 }

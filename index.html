@@ -458,7 +458,7 @@
     <link rel="stylesheet" href="css/room.css" />
     <link rel="stylesheet" href="css/academic.css?v=2" />
     <link rel="stylesheet" href="css/sleep.css?v=2" />
-    <link rel="stylesheet" href="css/ssma.css?v=1" />
+    <link rel="stylesheet" href="css/ssma.css?v=3" />
     <style>
       /* Cadrage de la chambre : priorité à la partie haute.
            Le conteneur entier (image + zones cliquables) est déplacé. */
@@ -476,8 +476,9 @@
           center top;
       }
     </style>
-    <!-- Couche de finition : doit rester la dernière feuille de style. -->
+    <!-- Couche de finition : design.css puis objects.css (formes des objets) restent en dernier. -->
     <link rel="stylesheet" href="css/design.css?v=3" />
+    <link rel="stylesheet" href="css/objects.css?v=2" />
   </head>
   <body data-view="room">
     <div class="app">
@@ -784,99 +785,146 @@
 
         <!-- VUE 3 : BIEN-ETRE ETUDIANT -->
         <section class="panel" id="wellbeing">
-          <div class="object-journal">
-            <div class="journal-ribbon" aria-hidden="true"></div>
-            <div class="journal-spread">
-              <div class="journal-top">
-                <div class="section-heading">
-                  <div>
-                    <h2>Mon journal</h2>
-                    <p class="section-desc">
-                      Explorer les associations entre l’usage des réseaux, le
-                      sommeil et le vécu étudiant.
-                    </p>
-                  </div>
-                </div>
-                <div class="jp-toolbar" id="journal-filters"></div>
-              </div>
-              <div class="journal-pages">
-                <div class="journal-page journal-left">
-                  <article class="card full">
-                    <div class="card-head">
-                      <div>
-                        <h3>Addiction et santé mentale</h3>
-                        <p class="card-sub">
-                          Explorer la relation entre le score d’addiction et la
-                          santé mentale déclarée.
-                        </p>
-                      </div>
-                      <span class="card-label">Relation</span>
-                    </div>
-                    <div class="jp-slider" id="journal-threshold-slot"></div>
-                    <div class="jp-chart" id="journal-relation"></div>
-                  </article>
-                  <article class="card full">
-                    <div class="card-head">
-                      <div>
-                        <h3>Corrélations entre variables</h3>
-                        <p class="card-sub">
-                          Repérer les indicateurs qui évoluent ensemble.
-                        </p>
-                      </div>
-                      <span class="card-label">Corrélations</span>
-                    </div>
-                    <div class="jp-chart" id="journal-correlations"></div>
-                  </article>
-                </div>
-                <div class="journal-page journal-right">
-                  <article class="card full">
-                    <div class="card-head">
-                      <div>
-                        <h3>Évolution selon la tranche d’usage</h3>
-                        <p class="card-sub">
-                          Comparer les indicateurs de bien-être entre
-                          différentes tranches horaires.
-                        </p>
-                      </div>
-                      <span class="card-label">Par tranche</span>
-                    </div>
-                    <div class="jp-multiple">
-                      <h4>Score de conflits, de 0 à 5</h4>
-                      <div class="jp-chart" id="journal-conflicts"></div>
-                    </div>
-                    <div class="jp-multiple">
-                      <h4>Santé mentale, sur 10</h4>
-                      <div class="jp-chart" id="journal-mental"></div>
-                    </div>
-                    <div class="jp-multiple">
-                      <h4>Score d’addiction, sur 10</h4>
-                      <div class="jp-chart" id="journal-addiction"></div>
-                    </div>
-                    <p class="jp-note">
-                      Moyenne par tranche d’usage quotidien. Clique sur une
-                      tranche pour filtrer les autres graphiques.
-                    </p>
-                  </article>
-                </div>
+          <!-- Un livre de taille fixe : chaque .book-page doit tenir dans sa page. Pour ajouter du contenu, ajouter deux .book-page. -->
+          <div class="book" id="journal-book">
+            <button
+              type="button"
+              class="book-arrow"
+              data-turn="prev"
+              aria-label="Page précédente"
+            >
+              <svg viewBox="0 0 11 18" aria-hidden="true">
+                <path d="M9 2 2 9l7 7" />
+              </svg>
+            </button>
+            <div class="book-cover">
+              <div class="journal-ribbon" aria-hidden="true"></div>
+              <div class="book-pages">
+                <section class="book-page" aria-label="Page 1">
+                  <h2>Mon journal</h2>
+                  <p class="section-desc">
+                    Explorer les associations entre l’usage des réseaux, le
+                    sommeil et le vécu étudiant.
+                  </p>
+                  <div class="jp-toolbar" id="journal-filters"></div>
+                  <dl class="book-stats" id="journal-stats"></dl>
+                  <nav class="book-toc" aria-label="Sommaire du journal">
+                    <h3>Sommaire</h3>
+                    <button type="button" data-page="1">
+                      <span>Addiction et santé mentale</span><b>2</b></button
+                    ><button type="button" data-page="2">
+                      <span>Conflits selon le temps d’usage</span
+                      ><b>3</b></button
+                    ><button type="button" data-page="3">
+                      <span>Santé mentale selon le temps d’usage</span
+                      ><b>4</b></button
+                    ><button type="button" data-page="4">
+                      <span>Addiction selon le temps d’usage</span
+                      ><b>5</b></button
+                    ><button type="button" data-page="5">
+                      <span>Corrélations entre variables</span><b>6</b>
+                    </button>
+                  </nav>
+                  <p class="book-number">1</p>
+                </section>
+                <section class="book-page" aria-label="Page 2">
+                  <h3 id="journal-relation-title">
+                    Addiction et santé mentale
+                  </h3>
+                  <div class="jp-slider" id="journal-threshold-slot"></div>
+                  <div class="jp-chart" id="journal-relation"></div>
+                  <button
+                    type="button"
+                    class="book-corner"
+                    data-turn="next"
+                    tabindex="-1"
+                    aria-hidden="true"
+                  ></button>
+                  <p class="book-number">2</p>
+                </section>
+                <section class="book-page" aria-label="Page 3">
+                  <h3 id="journal-conflicts-title">
+                    Conflits selon le temps d’usage
+                  </h3>
+                  <div class="jp-chart" id="journal-conflicts"></div>
+                  <button
+                    type="button"
+                    class="book-corner"
+                    data-turn="prev"
+                    tabindex="-1"
+                    aria-hidden="true"
+                  ></button>
+                  <p class="book-number">3</p>
+                </section>
+                <section class="book-page" aria-label="Page 4">
+                  <h3 id="journal-mental-title">
+                    Santé mentale selon le temps d’usage
+                  </h3>
+                  <div class="jp-chart" id="journal-mental"></div>
+                  <button
+                    type="button"
+                    class="book-corner"
+                    data-turn="next"
+                    tabindex="-1"
+                    aria-hidden="true"
+                  ></button>
+                  <p class="book-number">4</p>
+                </section>
+                <section class="book-page" aria-label="Page 5">
+                  <h3 id="journal-addiction-title">
+                    Addiction selon le temps d’usage
+                  </h3>
+                  <div class="jp-chart" id="journal-addiction"></div>
+                  <button
+                    type="button"
+                    class="book-corner"
+                    data-turn="prev"
+                    tabindex="-1"
+                    aria-hidden="true"
+                  ></button>
+                  <p class="book-number">5</p>
+                </section>
+                <section class="book-page" aria-label="Page 6">
+                  <h3 id="journal-correlations-title">
+                    Corrélations entre variables
+                  </h3>
+                  <div class="jp-chart" id="journal-correlations"></div>
+                  <p class="book-number">6</p>
+                </section>
               </div>
             </div>
+            <button
+              type="button"
+              class="book-arrow"
+              data-turn="next"
+              aria-label="Page suivante"
+            >
+              <svg viewBox="0 0 11 18" aria-hidden="true">
+                <path d="M2 2l7 7-7 7" />
+              </svg>
+            </button>
           </div>
         </section>
 
         <section class="panel room-night" id="sleep">
-          <div class="object-night">
-            <!-- <div class="night-clock" aria-hidden="true">
-              <span>22:30</span><small>MODE NUIT</small>
-            </div> -->
+          <div class="object-night clock" id="sleep-clock">
+            <div class="clock-buttons">
+              <button
+                type="button"
+                data-screen="prev"
+                aria-label="Écran précédent"
+              ></button
+              ><button
+                type="button"
+                data-screen="next"
+                aria-label="Écran suivant"
+              ></button>
+            </div>
             <div class="night-paper">
-              <div class="section-heading">
-                <div>
-                  <h2>Sommeil</h2>
-                  <p class="section-desc">
-                    Explorer les liens entre sommeil, temps d’usage et
-                    addiction.
-                  </p>
-                </div>
+              <div class="clock-top">
+                <h2>Sommeil</h2>
+                <p class="clock-screens" aria-live="polite"></p>
+                <time class="clock-time"></time>
               </div>
               <div class="content-grid">
                 <article class="card">
@@ -966,69 +1014,75 @@
 
         <!-- VUE 4 : PROFILS ETUDIANTS -->
         <section class="panel" id="profiles">
-          <div class="object-card">
-            <div class="id-card-header">
-              <span>Carte étudiante</span><span>Groupe 7</span>
-            </div>
-            <div class="section-heading">
-              <div>
-                <h2>Profils étudiants</h2>
-                <p class="section-desc">
-                  Étudier les différences entre groupes selon les
-                  caractéristiques disponibles dans les données.
-                </p>
+          <!-- Une carte au format réel (85,6 × 54 mm) avec un recto et un verso. -->
+          <div class="id-stage">
+            <div class="id-card" id="student-card">
+              <div class="id-face id-front">
+                <header class="id-band">
+                  <h2>Carte étudiante</h2>
+                  <span>Groupe 7</span
+                  ><button type="button" class="id-flip" data-flip>
+                    Voir le verso<svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path
+                        d="M16.5 8A7 7 0 0 0 4 6.2M3.5 12A7 7 0 0 0 16 13.8M4 2.5v4h4M16 17.5v-4h-4"
+                      />
+                    </svg>
+                  </button>
+                </header>
+                <div class="id-body">
+                  <div class="id-person">
+                    <svg
+                      class="id-photo"
+                      viewBox="0 0 120 150"
+                      aria-hidden="true"
+                    >
+                      <rect width="120" height="150" rx="10" />
+                      <circle cx="60" cy="58" r="25" />
+                      <path d="M12 150c0-36 21-54 48-54s48 18 48 54z" />
+                    </svg>
+                    <dl id="profiles-identity"></dl>
+                  </div>
+                  <div class="id-panel">
+                    <h3 id="profiles-heatmap-title">
+                      Score d’addiction par genre et niveau d’études
+                    </h3>
+                    <div class="jp-chart" id="profiles-heatmap"></div>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div class="jp-toolbar" id="profiles-filters"></div>
-            <div class="content-grid">
-              <article class="card">
-                <div class="card-head">
-                  <div>
-                    <h3>Score d’addiction par genre et niveau d’études</h3>
-                    <p class="card-sub">
-                      Comparer les groupes lorsque les effectifs le permettent.
-                    </p>
+              <div class="id-face id-back">
+                <header class="id-band id-stripe">
+                  <span>Profils étudiants</span
+                  ><button type="button" class="id-flip" data-flip>
+                    Voir le recto<svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path
+                        d="M16.5 8A7 7 0 0 0 4 6.2M3.5 12A7 7 0 0 0 16 13.8M4 2.5v4h4M16 17.5v-4h-4"
+                      />
+                    </svg>
+                  </button>
+                </header>
+                <div class="jp-toolbar" id="profiles-filters"></div>
+                <div class="id-body">
+                  <div class="id-panel">
+                    <h3 id="profiles-regions-title">
+                      Addiction par grande région
+                    </h3>
+                    <div class="jp-chart" id="profiles-regions"></div>
                   </div>
-                  <span class="card-label">Profils</span>
-                </div>
-                <div class="jp-chart" id="profiles-heatmap"></div>
-              </article>
-              <article class="card">
-                <div class="card-head">
-                  <div>
-                    <h3>Répartition géographique</h3>
-                    <p class="card-sub">
-                      Comparer le score d’addiction entre grandes régions.
-                    </p>
+                  <div class="id-panel">
+                    <div
+                      class="id-toggle"
+                      id="profiles-metric"
+                      role="group"
+                      aria-label="Indicateur affiché"
+                    ></div>
+                    <h3 id="profiles-status-title">
+                      Addiction selon le statut relationnel
+                    </h3>
+                    <div class="jp-chart" id="profiles-status"></div>
                   </div>
-                  <span class="card-label">Géographie</span>
                 </div>
-                <div class="jp-chart" id="profiles-regions"></div>
-              </article>
-              <article class="card">
-                <div class="card-head">
-                  <div>
-                    <h3>Conflits selon le statut relationnel</h3>
-                    <p class="card-sub">
-                      Répartition du score de conflits dans chaque groupe.
-                    </p>
-                  </div>
-                  <span class="card-label">Comparaison</span>
-                </div>
-                <div class="jp-chart" id="profiles-conflicts"></div>
-              </article>
-              <article class="card">
-                <div class="card-head">
-                  <div>
-                    <h3>Score d’addiction selon le statut relationnel</h3>
-                    <p class="card-sub">
-                      Répartition et moyenne des scores dans chaque groupe.
-                    </p>
-                  </div>
-                  <span class="card-label">Comparaison</span>
-                </div>
-                <div class="jp-chart" id="profiles-addiction"></div>
-              </article>
+              </div>
             </div>
           </div>
         </section>
@@ -1041,6 +1095,6 @@
 
     <script src="JavaScript/room.js?v=2" defer></script>
     <script src="JavaScript/vendor/d3.v7.min.js"></script>
-    <script type="module" src="JavaScript/main.js?v=10"></script>
+    <script type="module" src="JavaScript/main.js?v=12"></script>
   </body>
 </html>
